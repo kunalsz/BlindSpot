@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlindSpot · Delhi air quality</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap flex">
+<strong class="logo"><svg width="33" height="33" viewBox="-18 -18 36 36" fill="none" stroke="#66dec5" stroke-width="3"><circle r="14" stroke-dasharray="70 18" transform="rotate(-28)"/><circle r="8" stroke-dasharray="40 11" transform="rotate(153)"/><circle r="2" fill="#66dec5"/></svg>BlindSpot</strong>
+<nav><button id="investigate">Investigation</button><button id="trend">Trend audit</button></nav>
+<a href="https://github.com/Vonter/india-cpcb-aqi" target="_blank" rel="noopener">CPCB archive ↗</a>
+</div></header>
+<div class="wrap">
+<div class="tools flex"><span id="mode">Delhi · Nov–Dec 2025 · IST</span>
+<div id="actions" hidden><button id="copy">Copy evidence</button>
+<button id="csv">CSV ↓</button> <button id="json">JSON ↓</button></div></div>
+<div id="notice" role="status"></div>
+<main id="view">Loading the station archive…</main>
+<footer>PM2.5 in µg/m³ · All times IST · Source: CPCB via <a href="https://github.com/Vonter/india-cpcb-aqi">Vonter</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Station samples only. No official AQI or fault diagnosis.</footer>
+</div></body></html>

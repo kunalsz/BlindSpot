@@ -2,6 +2,20 @@
 
 **What does a completeness check miss?** At Alipur in Delhi, 164 consecutive quarter-hour records show 161 µg/m³ of PM2.5. Four other channels kept changing. BlindSpot helps an analyst inspect that episode, compare historical peers and measure the effect of excluding the station. The original observations remain intact.
 
+## Phase 4 • Local investigation interface
+
+After generating the Phase 1 panel, Phase 2 evidence and Phase 3 reports, run the following from the repository root.
+
+```sh
+.venv/bin/python -m scripts.dashboard
+```
+
+Open [BlindSpot on localhost](http://127.0.0.1:8040). Use `--port 8041` if needed. The read-only server binds to loopback and uses Python's standard library. It serves the three web assets and two JSON endpoints only. Restart after rebuilding the source files. No external browser libraries or public hosting are required.
+
+- **Investigation** opens the Alipur episode. Choose any of 19 winter episodes. Move the timeline slider with the arrow keys, compare the four companion channels and select a station to inspect its historical relationship. Exclusion overlays a second mean and highlights the largest absolute effect across fully covered hours.
+- **Trend audit** opens the earliest supported strict reversal within the 39-site comparison cohort. Choose two IST hours or step with the arrows. Select a waterfall bar to filter contributions. Expand the grid for the later date. The fixed simulated dropout uses a separate complete 38-site sample. Restore brings back the hidden readings. Back to archive returns to the previous hour pair.
+- **Exports** retain the scenario and source. JSON includes full episode or audit evidence. CSV includes aligned channel samples or all contributing sites regardless of the table filter. Treat downloads as local data subject to the [publication checklist](#source-and-publication-checklist).
+
 ## Phase 3 • Historical validation
 
 After fetching the pinned archive, run `.venv/bin/python -m evaluation.scan` and open `reports/replay.html` locally. See [validation results](reports/README.md) for controlled injections, missingness sensitivity, graph robustness and turnover scans. Run the Phase 2 command below to refresh the episode evidence and missingness summary after the peer rule change.
@@ -15,11 +29,11 @@ Run from the repository root after the [archive setup](#phase-0--19-december-202
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Open [the evidence guide](data/RELIABILITY.md) for outputs, assumptions and differences from the initial investigation. See [the revised plan](PLAN.md) for the next validation, interface and AWS tasks.
+Open [the evidence guide](data/RELIABILITY.md) for outputs, assumptions and differences from the initial investigation. See [the revised plan](PLAN.md) for the AWS integration tasks.
 
 ## Phase 0 • 19 December 2026
 
-The repository contains a minimal AWS SAM health handler, a synthetic calculation check and tools for obtaining the source data. The interface and deployed API remain pending.
+The repository contains a minimal AWS SAM health handler, a synthetic calculation check and tools for obtaining the source data. The local interface is available. The deployed API is pending.
 
 Run from the repository root with Python, uv, curl and Docker available.
 
