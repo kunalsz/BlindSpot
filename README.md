@@ -1,12 +1,21 @@
-# BlindSpot
+# BlindSpot | Air quality data reliability engine
 
-**Did Delhi’s winter PM2.5 readings fall, or did the stations reporting them change?**
+**What does a completeness check miss?** At Alipur in Delhi, 164 consecutive quarter-hour records show 161 µg/m³ of PM2.5. Four other channels kept changing. BlindSpot helps an analyst inspect that episode, compare historical peers and measure the effect of excluding the station. The original observations remain intact.
 
-A retrospective audit for a journalist comparing two hours of pollution data. The intended output separates changes at continuing sites from contributions by entering and leaving sites. It describes the station sample only. See [the implementation plan](PLAN.md).
+## Phase 2 • Reproduce the evidence
+
+Run from the repository root after the [archive setup](#phase-0--19-december-2026). The six-city comparison reads the pinned source directly because the Phase 1 panel contains only Delhi winter PM2.5.
+
+```sh
+.venv/bin/python -m scripts.reliability
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+Open [the evidence guide](data/RELIABILITY.md) for outputs, assumptions and differences from the initial investigation. See [the revised plan](PLAN.md) for the next validation, interface and AWS tasks.
 
 ## Phase 0 • 19 December 2026
 
-The repository contains a minimal AWS SAM health handler, a synthetic calculation check and tools for obtaining the source data. The audit engine and UI are pending.
+The repository contains a minimal AWS SAM health handler, a synthetic calculation check and tools for obtaining the source data. The interface and deployed API remain pending.
 
 Run from the repository root with Python, uv, curl and Docker available.
 
@@ -46,3 +55,14 @@ The [synthetic example](tests/fixtures/turnover.json) has an available mean chan
 Selected GitHub asset 899361595, cpcb-air-quality-2025.parquet (468,131,764 bytes). This smaller annual file provides quarter-hour readings and fits the local disk budget. The SHA-256 pin in scripts/fetch.py matched the release metadata.
 
 For Delhi city and state from 1 November through 31 December 2025 IST, the archive yielded 231,026 rows across 40 station IDs, including 220,354 non-null PM2.5 values. The remaining 10,672 rows had null PM2.5. These counts precede quality checks and exclude entirely absent rows. Phase 1 must verify interval conventions, duplicates and station activity before aggregating quarters into hours.
+
+## Phase 1 • Delhi winter panel
+
+After fetching the archive, run from the project root.
+
+```sh
+.venv/bin/python -m scripts.prepare
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+See [data conventions and results](data/README.md) and the [build manifest](data/manifest.json). The main panel uses four quarter-hour readings per hour. The three-quarter result is for sensitivity checks only. Preparation runs locally and requires no AWS credentials.

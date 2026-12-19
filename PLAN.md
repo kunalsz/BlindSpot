@@ -1,10 +1,10 @@
-# BlindSpot | Can we trust this winter pollution trend?
+# BlindSpot | Air quality data reliability engine
 
-Technical implementation plan • Delhi • 18 December 2026 • Solo Winter Hacks build
+Revised 19 December 2026 • Winter Hacks • [Investigation notes](direction.md) • [Reproduction and caveats](data/RELIABILITY.md)
 
-**Ship one decision.** A Delhi data journalist preparing a morning smog bulletin sees the average PM2.5 reading fall overnight. Before writing “pollution fell,” she needs to know whether the same monitors actually recorded a decline. Open two hours, isolate stations reporting at both times, account for every difference and export the evidence behind a defensible sentence.
+**Decision.** A Delhi data journalist sees a station with a complete stream of PM2.5 values. Should that station be reviewed before describing the winter episode? Open Alipur, inspect a 41-hour repeated channel alongside changing measurements, compare historically related stations and measure how excluding the station changes the sample mean.
 
-**Success** means a reader can reproduce the change from station rows, see exactly how much turnover contributed and recognize when the evidence is insufficient. A historical replay is the primary product. Predicting missing readings is a separate experiment. No real-time feed, citywide exposure estimate, health advice or official AQI reconstruction is promised.
+**Success** means every flag can be traced to source labels, peer relationships and arithmetic. Show both full and excluded means. Preserve all observations. Keep hourly trend turnover as a separate audit. Reconstruction stays experimental pending masked evaluation. Avoid claims about hardware faults, source intent, official AQI bias or population exposure.
 
 ## 1. Evidence and scope
 
@@ -113,7 +113,11 @@ All times IST. Start from the remaining weekend on the evening of Friday 18 Dece
 
 **Exit** — unique station-hour keys, explicit units, no inferred zeros, reproducible counts and a manifest. If a full winter is too large, ship seven contiguous days with documented boundaries.
 
-### Phase 2 — Exact audit engine • Saturday 11:00–13:00
+### Phase 2 — Reliability evidence and exact turnover
+
+- Run scripts.reliability on the pinned three-period, six-city archive. Filter a stable cohort using source presence. Keep the original Delhi panel available separately.
+- Group repeated labels and count changing companion channels. Learn historical log-ratio relationships from February–March. Attach unusual peer edges and full-hour exclusion sensitivity to each episode. Present signals separately.
+- Export episode, channel, graph, missingness and seasonal comparison evidence. Keep the observed and hypothetical panels separate. Validate the Alipur episode, Delhi graph and seven cross-policy reversals against the research notes. Record differences openly.
 
 - Implement pure functions for set partition, means, contributions, classification and serialization. Use full precision internally and round only in the UI. Emit standard JSON without NaN.
 - Test the golden fixture, entry-only, exit-only, unchanged panel, identical values, disjoint sets, completely missing hour, tied ranks, near-zero changes and insufficient overlap.
@@ -123,6 +127,8 @@ All times IST. Start from the remaining weekend on the evening of Friday 18 Dece
 **Exit** — tests pass and an exported table reproduces the summary independently. This is the minimum analytical product.
 
 ### Phase 3 — Historical audit and falsification • Saturday 14:00–15:30
+
+First validate episode boundaries, shorter runs, low-variation controls and missing companion channels. Check sensitivity to peer support, seasonal shifts and the unresolved missingness-rate discrepancy. Run station/time-adjusted and leave-one-station-out comparisons. Blindly inject repeats into untouched segments to measure detection recall and delay. Do not label all natural flags as faults.
 
 Scan every adjacent hourly pair, then separately every pair 24 hours apart. For each lag publish total possible pairs, empty hours, unsupported pairs, supported pairs, pairs with turnover, material reversals and median plus 95th percentile absolute T. Report reversal rates over supported pairs and over supported pairs with turnover. Use “unavailable” for zero denominators. Include counts behind percentages. Adjacent windows overlap, so avoid treating them as independent trials.
 
@@ -135,6 +141,8 @@ Scan every adjacent hourly pair, then separately every pair 24 hours apart. For 
 
 ### Phase 4 — One-screen investigation • Saturday 15:30–18:00
 
+Lead with the Alipur episode. Show the PM2.5 trace and time-aligned small multiples of changing companion channels. Open a peer edge to show its baseline support, residual and cutoff. Toggle exclusion with the observed series still visible. Keep the two-hour turnover comparison in a secondary view.
+
 1. Load an example on first visit without sign-in. Persistent header shows Delhi, winter dates, archival or simulated mode, PM2.5 units and source link. Provide previous/next hour and two labelled time selectors.
 2. Place “All reporting stations” and “Same stations” side by side with direction words, signed deltas, early and late means and sample sizes. Put limited-coverage warnings above both numbers.
 3. Draw a zero-centered waterfall from W through X and Y to D. Make bars keyboard-selectable to filter the site table. Explain the arithmetic in one sentence per bar. Use labels and patterns alongside colour.
@@ -146,6 +154,7 @@ Scan every adjacent hourly pair, then separately every pair 24 hours apart. For 
 
 ### Phase 5 — AWS execution • Saturday 18:00–20:00
 
+- Add GET /episodes and GET /episodes/{id} over compact precomputed evidence. Compute observed and excluded means in Lambda for a selected hour. Check the response against offline arithmetic. Keep the cohort and timezone visible. Do not send the entire archive to the browser.
 - Package the small normalized panel beside the [Python Lambda handler](https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html). Load it once per warm process, keyed by hour. Keep the package small by limiting the demo period. If necessary, fetch a versioned object from private S3 with permission for that object only. No credentials in the client.
 - Declare the function and HTTP API in SAM. Use an explicit region, minimal logging permissions, low request throttles and short log retention. Set a billing alert and inspect account credit terms. Log request ID, duration, build and dataset hashes. Avoid recording user information.
 - Add POST /simulate for a bounded list of station IDs drawn only from the selected pair. Validate IDs, body size and timestamps. Never mutate the cached panel. Return the same audit schema plus mask and original result ID. Test repeated and concurrent requests for isolation.
@@ -229,11 +238,11 @@ Checked against the [Winter Hacks overview](https://www.wemakedevs.org/aws/winte
 
 | Time | Show | Judging criterion |
 | --- | --- | --- |
-| 0:00–0:20 | A journalist checking a winter pollution headline. Cite the documented Delhi gaps. | Idea and impact |
-| 0:20–0:50 | Open a historical pair. Read the two means, station counts and same-site conclusion. | Usability |
-| 0:50–1:25 | Select an exit contribution, inspect source rows, simulate a dropout and restore. Keep simulation badge visible. | Execution |
+| 0:00–0:20 | Show 164 identical Alipur readings. Ask why a completeness check passed. | Idea and impact |
+| 0:20–0:50 | Inspect the four changing companion channels and the historical peer evidence. | Usability |
+| 0:50–1:25 | Toggle Alipur exclusion. Explain why the changed mean is a sensitivity check. | Execution |
 | 1:25–1:50 | Show the AWS invocation triggered by that action and matching request ID. | AWS integration |
-| 1:50–2:20 | Show the full-period denominator, control and sensitivity result. Disclose if no natural reversal occurred. | Credibility |
+| 1:50–2:20 | Show a control and the seasonal comparison under both completeness rules. | Credibility |
 | 2:20–2:45 | Export evidence and read the revised sentence. End on the repository and demo link. | Clarity |
 
 **Write-up template.** “We audited [N] pairs of winter hours across [S] Delhi monitors. [K] pairs had sufficient overlap. In [R] of those, switching to the same monitors changed the direction under our stated threshold. BlindSpot shows the station contributions behind each result. [AWS component] computes each audit. These are station-sample comparisons, subject to archive coverage and local variation.” Replace all placeholders with measured values or remove the sentence.

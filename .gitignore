@@ -9,3 +9,5 @@ data/raw/
 data/processed/
 node_modules/
 dist/
+PLAN.md
+direction.md

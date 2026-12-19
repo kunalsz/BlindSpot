@@ -1,0 +1,42 @@
+{
+  "duckdb": "2.0.1",
+  "end_exclusive_utc": "2025-12-31T18:30:00Z",
+  "filter": "Delhi city and state",
+  "hourly_counts": {
+    "absent": 739,
+    "invalid": 0,
+    "min3": 55633,
+    "missing": 950,
+    "observed": 51361,
+    "observed_in_span": 51361,
+    "partial": 5510,
+    "repeat_review": 140,
+    "within_span": 57821
+  },
+  "hours": 1464,
+  "interval": "left-closed local hour by label",
+  "missing_runs": 1446,
+  "multi_name_ids": 0,
+  "panel_csv_sha256": "2bacd81ae318629800613fc041dbd850158c391c78a4c6a8db89f7782d7011d9",
+  "policy": "strict-4-v1",
+  "pollutant": "PM2.5",
+  "quarter_counts": {
+    "absent": 3214,
+    "conflict": 0,
+    "conflict_rows": 0,
+    "duplicate_extras": 0,
+    "invalid": 0,
+    "null": 10672,
+    "valid": 220354
+  },
+  "retrieved_date_ist": "2026-12-19",
+  "shared_names": 0,
+  "source": "https://api.github.com/repos/Vonter/india-cpcb-aqi/releases/assets/899361595",
+  "source_rows": 231026,
+  "source_sha256": "b59ef7eea21e6a0660de714931dd2e203a106e811e39ecb9915c090f87457bae",
+  "start_utc": "2025-10-31T18:30:00Z",
+  "station_hours": 58560,
+  "stations": 40,
+  "timezone": "Asia/Kolkata",
+  "units": "µg/m³"
+}
