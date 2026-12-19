@@ -2,6 +2,44 @@
 
 **What does a completeness check miss?** At Alipur in Delhi, 164 consecutive quarter-hour records show 161 µg/m³ of PM2.5. Four other channels kept changing. BlindSpot helps an analyst inspect that episode, compare historical peers and measure the effect of excluding the station. The original observations remain intact.
 
+## Phase 5 • Run the AWS SAM demo
+
+The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its two modules, plus a compressed evidence snapshot and version hashes. Keep generated files local pending the publication checks below.
+
+From a clean checkout, install the Phase 0 environments and start Docker. Then run these commands from the project root.
+
+```sh
+.venv/bin/python scripts/fetch.py
+.venv/bin/python -m scripts.prepare
+.venv/bin/python -m scripts.reliability
+.venv/bin/python -m evaluation.scan
+.venv/bin/python -m unittest discover -s tests -v
+bash sam-local.sh
+```
+
+Open [the SAM dashboard](http://127.0.0.1:8045). For later runs only the last command is needed. Restart it after edits. It rebuilds the package, validates the template, builds Lambda and runs API Gateway locally with warm Docker containers. Stop with Ctrl+C.
+
+### Evidence for the video
+
+1. Open Alipur and exclude the station. The endpoint recomputes every complete hour when the episode loads. The toggle changes the displayed series locally.
+2. Open Trend audit and choose Simulate outage. This sends a fresh POST to Lambda. Match the request ID above the chart to the structured log and the exported JSON. Restore the sample and show the two means change. The first example is cached only in the current tab after a successful response. If its later request fails the UI identifies the recorded copy. A fresh page load still requires the server.
+3. Keep “SAM local” visible. Local verification on 19 December used a 229,202-byte compressed snapshot. One cold health request took 4,162 ms, including container startup, and one warm selected-hour request took 12 ms end to end on the development machine. These are individual local timings.
+
+### API contract
+
+All times use IST labels from GET /catalog. GET /episodes lists episode IDs. GET /episodes/0 accepts an optional hour from that episode. GET /audit requires start and end, with mode archive (default) or control (shared sites). POST /simulate accepts a JSON object with start, end, shared (boolean) and hidden (one to twenty distinct sites reporting at the later hour). At least one later observation must remain. The body limit is 4,096 bytes. The response includes original_id, result_id and hidden. The browser uses the fixed demonstration mask. Example for a custom request against the local SAM API:
+
+```sh
+curl -sS http://127.0.0.1:8045/simulate -H 'Content-Type: application/json' \
+  -d '{"start":"2025-11-09 00:00:00","end":"2025-11-09 01:00:00","shared":true,"hidden":["site_103"]}'
+```
+
+### Optional cloud deployment
+
+No cloud resources are required for the local demo. Before public deployment, resolve database and content permissions, check remaining credits and configure an AWS Budget alert in the intended account. Throttling is not a spending cap. The unauthenticated API and static page would be publicly readable. The template specifies five requests per second with burst ten, and three-day log retention. Application logs contain request ID, status, handler duration and build/data hashes.
+
+After the local build, use an authorized account with SAM and run `sam deploy --guided --region ap-south-1 --stack-name blindspot`. Inspect the proposed changes and use the DashboardUrl output. Keep the HTTP API default stage. A separate Amplify app or database is unnecessary for this version. Check the public URL in a signed-out browser and match an invocation to CloudWatch logs before claiming cloud operation. After judging, run `sam delete --stack-name blindspot --region ap-south-1`. Verify deletion of the stack, function, log group and API. Check for residual deployment artifacts and costs, leaving shared buckets intact.
+
 ## Phase 4 • Local investigation interface
 
 After generating the Phase 1 panel, Phase 2 evidence and Phase 3 reports, run the following from the repository root.
@@ -52,7 +90,7 @@ The fetch script checks the pinned SHA-256, resumes complete chunks and requires
 ```sh
 uv venv .sam-env --python 3.12
 uv pip install --python .sam-env/bin/python aws-sam-cli==1.175.0
-AWS_DEFAULT_REGION=ap-south-1 AWS_EC2_METADATA_DISABLED=true SAM_CLI_TELEMETRY=0 .sam-env/bin/sam local invoke Health --no-event
+ # After preparing the Phase 5 inputs above, run bash sam-local.sh
 ```
 
 Verified HTTP 200 from the Python 3.12 handler under SAM local emulation with Docker. No cloud deployment or account access was required. Record the local invocation or a deployed request in the event video.

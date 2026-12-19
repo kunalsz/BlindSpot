@@ -1,16 +1,82 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Resources:
-  Health:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+  Dashboard:
     Type: AWS::Serverless::Function
     Properties:
-      CodeUri: blindspot/
-      Handler: handler.health
+      CodeUri: .sam-input/
+      Handler: blindspot.handler.main
       Runtime: python3.12
-      Timeout: 10
+      Timeout: 15
+      MemorySize: 256
+      LoggingConfig:
+        LogGroup: !Ref ApiLogs
       Events:
-        Health:
-          Type: Api
+        Route0:
+          Type: HttpApi
           Properties:
-            Path: /health
-            Method: get
+            ApiId: !Ref Api
+            Path: '/'
+            Method: GET
+        Route1:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/app.js'
+            Method: GET
+        Route2:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/style.css'
+            Method: GET
+        Route3:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/health'
+            Method: GET
+        Route4:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/catalog'
+            Method: GET
+        Route5:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/episodes'
+            Method: GET
+        Route6:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/episodes/{id}'
+            Method: GET
+        Route7:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/audit'
+            Method: GET
+        Route8:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/simulate'
+            Method: POST
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 3
+Outputs:
+  DashboardUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'

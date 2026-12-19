@@ -79,3 +79,4 @@ a{color:var(--teal)}
 .warning::first-letter{text-transform:uppercase}
 .stack>.title{margin-bottom:0}
 @media(min-width:1000px){aside section:last-child .flex button{padding:7px 8px;font-size:13px}}
+#runtime{display:block;font:12px ui-monospace,monospace;color:#526973;overflow-wrap:anywhere;margin-bottom:8px}

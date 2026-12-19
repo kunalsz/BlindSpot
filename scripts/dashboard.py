@@ -10,14 +10,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
-from blindspot.audit import audit
+from blindspot.service import Evidence
+from blindspot.handler import serve
 
 DATA = Path("data/processed")
 EVIDENCE = DATA / "reliability"
-ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-          "/style.css": ("style.css", "text/css")}
-
-
 def rows(name):
     with (EVIDENCE / name).open() as f:
         yield from csv.DictReader(f)
@@ -67,55 +64,38 @@ class Archive:
                             availability={s: "".join("1" if self.panel[h][s] is not None else "0"
                                                      for h in hours) for s in names})
 
+        self.api = Evidence(self.catalog,self.panel,self.states,
+                            {k:self.sim[k] for k in ("start","end","hidden")})
+
     def compare(self, start, end, mode):
-        sim = self.sim
-        if mode in ("masked","control"):
-            start,end = sim["start"],sim["end"]
-        elif mode != "archive":
+        if mode=="archive":
+            return self.api.compare(start,end)
+        if mode not in ("masked","control"):
             raise ValueError("Unknown mode")
-        if start not in self.panel or end not in self.panel or start >= end:
-            raise ValueError("Choose two hours in chronological order")
-        a,b = self.panel[start], self.panel[end]
-        hidden = []
-        if mode != "archive":
-            shared = [s for s in a if a[s] is not None and b[s] is not None]
-            if mode == "masked":
-                hidden = sim["hidden"]
-            a = {s:a[s] for s in shared}
-            b = {s:b[s] for s in shared if s not in hidden}
-        result = audit(a,b)
-        for row in result.get("rows",[]):
-            site = row["site"]
-            row.update(earlier_state=self.states[start][site],
-                       later_state="Simulated outage" if site in hidden else self.states[end][site],
-                       name=self.catalog["names"][site])
-        return dict(start=start,end=end,mode=mode,hidden=hidden,**result)
+        return self.api.compare(self.sim["start"],self.sim["end"],
+                                self.sim["hidden"] if mode=="masked" else None,True)
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path in ASSETS:
-            file,mime = ASSETS[url.path]
-            return self.reply((Path("web")/file).read_bytes(),mime)
-        if url.path == "/api/catalog":
-            return self.reply(self.server.payload,"application/json")
-        if url.path != "/api/audit":
-            return self.send_error(404)
-        try:
-            params = parse_qs(url.query)
-            result = self.server.archive.compare(*(params[k][0] for k in ("start","end","mode")))
-        except (KeyError,ValueError):
-            return self.send_error(400)
-        self.reply(json.dumps(result,allow_nan=False).encode(),"application/json")
-
-    def reply(self,body,mime):
-        self.send_response(200)
-        self.send_header("Content-Type",mime+"; charset=utf-8")
-        self.send_header("Cache-Control","no-store")
+        event = {"requestContext":{"http":{"method":self.command}},"rawPath":url.path,
+                 "queryStringParameters":dict((k,v[0]) for k,v in parse_qs(url.query))}
+        if self.command=="POST":
+            count = int(self.headers.get("Content-Length","0"))
+            if not 0 <= count <= 4096:
+                return self.send_error(413)
+            event["body"] = self.rfile.read(count).decode("utf-8",errors="replace")
+        result = serve(event,lambda:self.server.archive.api)
+        body = result["body"].encode()
+        self.send_response(result["statusCode"])
+        for key,value in result["headers"].items():
+            self.send_header(key,value)
         self.send_header("Content-Length",str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    do_POST = do_GET
 
 
 if __name__=="__main__":
@@ -124,6 +104,5 @@ if __name__=="__main__":
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1",args.port),Handler) as server:
         server.archive = Archive()
-        server.payload = json.dumps(server.archive.catalog,allow_nan=False).encode()
         print(f"http://127.0.0.1:{args.port}",flush=True)
         server.serve_forever()

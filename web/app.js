@@ -14,6 +14,7 @@ function mode(investigation,label) {
   $("trend").setAttribute("aria-pressed",!investigation);
   $("mode").textContent=label+" · Delhi · Nov–Dec 2025 · IST · µg/m³";
   $("notice").textContent="";
+  $("runtime").textContent="";
   $("actions").hidden=true;
 }
 function publish(data,rows,summary) {
@@ -21,7 +22,7 @@ function publish(data,rows,summary) {
   $("actions").hidden=false;
 }
 function download(type) {
-  const payload={...report.data,exported_utc:new Date().toISOString()};
+  const payload={...report.data,execution:$("runtime").textContent,exported_utc:new Date().toISOString()};
   let text=JSON.stringify(payload,null,2);
   if(type==="csv"){
     const quote=v=>{
@@ -42,7 +43,7 @@ $("csv").onclick=()=>download("csv");
 $("json").onclick=()=>download("json");
 $("copy").onclick=async()=>{
   const s=report.data;
-  const text=[s.mode,s.summary,s.policy,limitation,source,new Date().toISOString()].join("\n");
+  const text=[$("runtime").textContent,s.mode,s.summary,s.policy,limitation,source,new Date().toISOString()].join("\n");
   try{await navigator.clipboard.writeText(text);$("notice").textContent="Evidence copied."}
   catch{window.prompt("Copy evidence",text)}
 };
@@ -95,10 +96,36 @@ function plot(lines,labels,unit) {
   $("cursor").oninput=e=>inspect(+e.target.value);
   inspect(Math.max(0,first.indexOf(Math.max(...first.filter(v=>v!=null)))));
 }
-function investigate(){
-  request++;
+function trace(res){
+  const id=res.headers.get("X-Request-Id");
+  $("runtime").textContent=id ? res.headers.get("X-Runtime")+" · Request "+id : "Local Python server";
+}
+async function investigate(){
+  const token=++request;
   mode(true,"Archive");
-  const ep=catalog.episodes[episode];
+  const item=catalog.episodes[episode];
+  let ep;
+  $("view").textContent="Loading episode evidence…";
+  try{
+    const res=await fetch("/episodes/"+item.id);
+    if(!res.ok)throw Error();
+    ep=await res.json();
+    if(token!==request)return;
+    trace(res);
+    if(item.id==="0") {
+      try { sessionStorage.setItem("blindspot:"+catalog.sha256,JSON.stringify(ep)); } catch {}
+    }
+  }catch{
+    if(token!==request)return;
+    try { if(item.id==="0")ep=JSON.parse(sessionStorage.getItem("blindspot:"+catalog.sha256)); } catch {}
+    if(!ep){
+      $("view").innerHTML='Could not load the episode. <button id="retry">Retry</button>';
+      $("retry").onclick=investigate;
+      return;
+    }
+    $("runtime").textContent="Recorded episode · offline copy";
+    $("notice").textContent="Recorded episode from this browser session. Live calculation unavailable.";
+  }
   if(!ep){$("view").textContent="No episodes available.";return}
   const name=station(ep.site), hours=ep.full_hours;
   const labels=ep.channels.map(c=>c.time);
@@ -124,7 +151,7 @@ function investigate(){
   <div class="soft"><b class="big teal">${ep.hours_with_divergence} / ${hours.length} hours</b>with unusual peer differences</div>
   <div id="peers"></div></section>
   <section><div class="flex"><h2>Impact on the mean</h2><button id="exclude"></button></div><div id="impact"></div></section></aside></div>`;
-  $("episodes").onchange=e=>{episode=+e.target.value;peer=0;investigate();$("episodes").focus()};
+  $("episodes").onchange=e=>{episode=+e.target.value;peer=0;investigate().then(()=>$("episodes")?.focus())};
   const medians=new Map(hours.map(h=>[h.hour,h.peer_median]));
   const series=labels.map(t=>medians.get(t.slice(0,13)+":00:00")??null);
   const links=new Map();
@@ -257,11 +284,17 @@ async function trend(pair,kind="archive",focus=""){
   filter="";
   $("view").textContent="Calculating the two panels…";
   try{
-    const res=await fetch("/api/audit?"+new URLSearchParams({start:pair[0],end:pair[1],mode:kind}));
+    const sim=catalog.simulation;
+    const [start,end]=kind==="archive"?pair:[sim.start,sim.end];
+    const res=kind==="masked"
+      ? await fetch("/simulate",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({start,end,shared:true,hidden:sim.hidden})})
+      : await fetch("/audit?"+new URLSearchParams({start,end,mode:kind}));
     if(!res.ok)throw Error();
     const result=await res.json();
     if(token!==request)return;
     if(kind==="archive")archivePair=pair;
+    trace(res);
     auditView(result);
     if(focus)$(focus)?.focus({preventScroll:true});
   }catch{
@@ -273,7 +306,7 @@ async function trend(pair,kind="archive",focus=""){
 }
 async function start(){
   try{
-    const response=await fetch("/api/catalog");
+    const response=await fetch("/catalog");
     if(!response.ok)throw Error();
     catalog=await response.json();
     archivePair=catalog.lead;
