@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BlindSpot · Delhi air quality</title>
+<title>BlindSpot · Air quality reliability</title>
 <link rel="stylesheet" href="/style.css">
 <script defer src="/app.js"></script>
 </head>
 <body>
 <header><div class="wrap flex">
 <strong class="logo"><svg width="33" height="33" viewBox="-18 -18 36 36" fill="none" stroke="#66dec5" stroke-width="3"><circle r="14" stroke-dasharray="70 18" transform="rotate(-28)"/><circle r="8" stroke-dasharray="40 11" transform="rotate(153)"/><circle r="2" fill="#66dec5"/></svg>BlindSpot</strong>
-<nav><button id="investigate">Investigation</button><button id="trend">Trend audit</button></nav>
+<nav><button id="network">Network</button><button id="explore">Episodes</button><button id="investigate">Investigation</button><button id="trend">Trend audit</button><button id="lab">Reconstruction lab</button></nav>
 <a href="https://github.com/Vonter/india-cpcb-aqi" target="_blank" rel="noopener">CPCB archive ↗</a>
 </div></header>
 <div class="wrap">
@@ -18,6 +18,7 @@
 <div id="actions" hidden><button id="copy">Copy evidence</button>
 <button id="csv">CSV ↓</button> <button id="json">JSON ↓</button></div></div>
 <small id="runtime"></small><div id="notice" role="status"></div>
+<template id="geography"><svg viewBox="0 0 396 348" xmlns="http://www.w3.org/2000/svg"><path fill="#215059" stroke="#38747a" d="M366.2,342.2 373.3,342.7 390.3,345.0 392.8,348.0 367.1,348.0 366.2,342.2ZM201.8,336.4 196.6,326.8 194.6,309.6 199.6,290.1 207.2,296.8 212.3,305.2 217.7,317.7 216.0,330.2 211.4,333.6 201.8,336.4ZM393.6,230.0 391.6,214.8 386.8,204.9 379.6,210.9 367.1,219.4 360.9,218.4 354.1,215.5 357.9,200.7 355.6,189.4 347.0,175.6 348.3,171.3 341.9,169.7 334.1,159.9 330.9,153.7 330.3,147.6 328.2,141.8 323.6,134.8 313.5,134.3 314.5,139.3 311.0,146.0 306.3,143.5 304.7,145.7 301.6,144.4 297.4,143.3 295.8,147.7 288.3,147.6 274.7,150.1 275.4,159.1 269.5,166.2 253.7,174.3 241.4,188.4 233.1,195.9 222.1,203.8 222.1,209.3 216.6,212.3 206.7,216.6 201.6,217.2 198.3,226.4 200.6,242.0 201.1,251.9 196.5,263.3 196.4,283.7 190.7,284.3 185.7,293.4 189.1,297.4 179.1,300.8 175.4,309.0 170.9,312.4 160.5,301.2 155.4,284.4 151.2,272.3 147.4,266.6 141.5,255.1 138.8,240.1 136.9,232.6 126.9,216.1 122.3,192.9 119.0,177.5 119.1,163.0 116.9,151.7 100.9,158.9 93.2,157.5 78.8,142.9 84.1,138.6 80.8,133.9 67.9,123.7 59.9,120.7 56.6,112.0 48.1,102.9 27.8,105.2 10.0,105.4 0.0,106.5 0.0,0.0 396.0,0.0 396.0,239.7 393.6,230.0Z"/></svg></template>
 <main id="view">Loading the station archive…</main>
 <footer>PM2.5 in µg/m³ · All times IST · Source: CPCB via <a href="https://github.com/Vonter/india-cpcb-aqi">Vonter</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Station samples only. No official AQI or fault diagnosis.</footer>
 </div></body></html>

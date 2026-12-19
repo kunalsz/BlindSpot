@@ -2,9 +2,16 @@
 
 **What does a completeness check miss?** At Alipur in Delhi, 164 consecutive quarter-hour records show 161 µg/m³ of PM2.5. Four other channels kept changing. BlindSpot helps an analyst inspect that episode, compare historical peers and measure the effect of excluding the station. The original observations remain intact.
 
+## Explore the evidence
+
+- **Network** compares 107 stations across six cities in April–May and November–December 2025. Choose Delhi and open Alipur’s 41-hour episode. Counts of turnover effects sum supported city-hour comparisons. The map uses city locations from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:50m populated places and a cropped 1:110m land outline. It does not locate individual sensors.
+- **Episodes** filters 355 archived runs by city, season, station and review signals. In **Investigation**, select a historical peer to inspect its correlation, training hours and largest deviation. Delhi winter means are recalculated from the bundled panel. The other windows use precomputed Phase 2 means.
+- **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
+- **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
+
 ## Phase 6 • Reconstruction experiments
 
-[Read the evaluation](reports/reconstruction.md) and [frozen protocol](reports/reconstruction-protocol.md). After preparing the Phase 1 panel, run `.venv/bin/python -m evaluation.reconstruct`. The weighted estimator reduced error during sustained outages but failed the validation requirement for direction accuracy. All estimates remain offline. The dashboard uses original observations only.
+[Read the evaluation](reports/reconstruction.md) and [frozen protocol](reports/reconstruction-protocol.md). After preparing the Phase 1 panel, run `.venv/bin/python -m evaluation.reconstruct`. The weighted estimator reduced error during sustained outages but failed the validation requirement for direction accuracy. Estimates appear only in the experiment view. The operational audit uses original observations only.
 
 ## Phase 5 • Run the AWS SAM demo
 
@@ -17,6 +24,7 @@ From a clean checkout, install the Phase 0 environments and start Docker. Then r
 .venv/bin/python -m scripts.prepare
 .venv/bin/python -m scripts.reliability
 .venv/bin/python -m evaluation.scan
+.venv/bin/python -m evaluation.reconstruct
 .venv/bin/python -m unittest discover -s tests -v
 bash sam-local.sh
 ```
@@ -31,7 +39,7 @@ Open [the SAM dashboard](http://127.0.0.1:8045). For later runs only the last co
 
 ### API contract
 
-All times use IST labels from GET /catalog. GET /episodes lists episode IDs. GET /episodes/0 accepts an optional hour from that episode. GET /audit requires start and end, with mode archive (default) or control (shared sites). POST /simulate accepts a JSON object with start, end, shared (boolean) and hidden (one to twenty distinct sites reporting at the later hour). At least one later observation must remain. The body limit is 4,096 bytes. The response includes original_id, result_id and hidden. The browser uses the fixed demonstration mask. Example for a custom request against the local SAM API:
+All times use IST labels from GET /catalog. GET /episodes lists the 19 Delhi winter episodes. GET /episodes?scope=network lists all 355. GET /episodes/0 accepts an optional hour from that episode. GET /audit requires start and end, with mode archive (default) or control (shared sites). POST /simulate accepts a JSON object with start, end, shared (boolean) and hidden (one to twenty distinct sites reporting at the later hour). At least one later observation must remain. The body limit is 4,096 bytes. The response includes original_id, result_id and hidden. The browser uses the fixed demonstration mask. Example for a custom request against the local SAM API:
 
 ```sh
 curl -sS http://127.0.0.1:8045/simulate -H 'Content-Type: application/json' \
@@ -57,7 +65,7 @@ For an authorized update, rebuild with `.venv/bin/python -m scripts.package_api`
 
 ## Phase 4 • Local investigation interface
 
-After generating the Phase 1 panel, Phase 2 evidence and Phase 3 reports, run the following from the repository root.
+After generating the Phase 1 panel, Phase 2 evidence, Phase 3 reports and Phase 6 trials, run the following from the repository root.
 
 ```sh
 .venv/bin/python -m scripts.dashboard
@@ -65,7 +73,7 @@ After generating the Phase 1 panel, Phase 2 evidence and Phase 3 reports, run th
 
 Open [BlindSpot on localhost](http://127.0.0.1:8040). Use `--port 8041` if needed. The read-only server binds to loopback and uses Python's standard library. It serves the three web assets and two JSON endpoints only. Restart after rebuilding the source files. No external browser libraries or public hosting are required.
 
-- **Investigation** opens the Alipur episode. Choose any of 19 winter episodes. Move the timeline slider with the arrow keys, compare the four companion channels and select a station to inspect its historical relationship. Exclusion overlays a second mean and highlights the largest absolute effect across fully covered hours.
+- **Investigation** opens the Alipur episode. Choose a run within the selected city and season. Move the timeline slider with the arrow keys, compare the four companion channels and select a station to inspect its historical relationship. Exclusion overlays a second mean and highlights the largest absolute effect across fully covered hours.
 - **Trend audit** opens the earliest supported strict reversal within the 39-site comparison cohort. Choose two IST hours or step with the arrows. Select a waterfall bar to filter contributions. Expand the grid for the later date. The fixed simulated dropout uses a separate complete 38-site sample. Restore brings back the hidden readings. Back to archive returns to the previous hour pair.
 - **Exports** retain the scenario and source. JSON includes full episode or audit evidence. CSV includes aligned channel samples or all contributing sites regardless of the table filter. Treat downloads as local data subject to the [publication checklist](#source-and-publication-checklist).
 

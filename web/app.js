@@ -3,13 +3,14 @@ const $ = id => document.getElementById(id);
 const esc = x => String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const fmt = (x,d=2) => x==null?"—":Number(x.toFixed(d)).toLocaleString("en-US",{maximumFractionDigits:d});
 const signed = x => (x>0?"+":"")+fmt(x);
-const clock = t => t.slice(8,10)+(t.slice(5,7)==="11"?" Nov ":" Dec ")+t.slice(11,16);
+const clock = t => t.slice(8,10)+(" "+({4:"Apr",5:"May",11:"Nov",12:"Dec"})[+t.slice(5,7)]+" ")+t.slice(11,16);
 const options = (items,index) => items.map((x,i)=>`<option value="${i}" ${i===index?"selected":""}>${esc(x)}</option>`).join("");
 let catalog, archivePair, report, request=0, episode=0, peer=0, filter="", sort="absolute", ascending=false;
 const source="https://github.com/Vonter/india-cpcb-aqi";
 const limitation="Station sample only. No official AQI, causal diagnosis or inferred replacement.";
-const station = s => esc(catalog.names[s]);
+const station = s => esc(catalog.network.names[s]);
 function mode(investigation,label) {
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",false));
   $("investigate").setAttribute("aria-pressed",investigation);
   $("trend").setAttribute("aria-pressed",!investigation);
   $("mode").textContent=label+" · Delhi · Nov–Dec 2025 · IST · µg/m³";
@@ -128,12 +129,15 @@ async function investigate(){
   }
   if(!ep){$("view").textContent="No episodes available.";return}
   const name=station(ep.site), hours=ep.full_hours;
+  const seasonText=ep.season==="winter"?"Nov–Dec":"Apr–May";
+  const local=catalog.episodes.filter(r=>r.city===ep.city && r.season===ep.season);
+  const index=local.findIndex(r=>r.id===item.id);
   const labels=ep.channels.map(c=>c.time);
   const channels=[["pm10","PM10","µg/m³"],["no2","NO₂","µg/m³"],["temperature","Temp.","°C"],["humidity","Humidity","%"]];
   $("view").innerHTML=`
-  <div class="title"><div><div class="flex"><h1>${name}, Delhi</h1><span class="badge">Repeated readings</span></div>
+  <div class="title"><div><div class="flex"><h1>${name}, ${esc(ep.city)}</h1><span class="badge">Repeated readings</span></div>
   <p>${clock(ep.first_label)} – ${clock(ep.last_label)} IST · ${esc(ep.site)}</p></div>
-  <label>Review episode · ${episode+1} of ${catalog.episodes.length}<br><select id="episodes">${options(catalog.episodes.map(r=>catalog.names[r.site]+" · "+clock(r.first_label)+" · "+r.n_quarters/4+"h"),episode)}</select></label></div>
+  <label>Review episode · ${index+1} of ${local.length}<br><select id="episodes">${options(local.map(r=>catalog.network.names[r.site]+" · "+clock(r.first_label)+" · "+r.n_quarters/4+"h"),index)}</select></label></div>
   <div class="grid"><div class="stack">
   <section><div class="flex"><h2>PM2.5 concentration</h2><small>µg/m³</small></div>
   <div class="metrics"><div><small>Repeated value</small><b class="big amber">${fmt(ep.pm)}</b></div><div><small>Duration</small><b class="big">${ep.n_quarters/4} h</b></div><div><small>Identical readings</small><b class="big">${ep.n_quarters}</b></div></div>
@@ -151,7 +155,7 @@ async function investigate(){
   <div class="soft"><b class="big teal">${ep.hours_with_divergence} / ${hours.length} hours</b>with unusual peer differences</div>
   <div id="peers"></div></section>
   <section><div class="flex"><h2>Impact on the mean</h2><button id="exclude"></button></div><div id="impact"></div></section></aside></div>`;
-  $("episodes").onchange=e=>{episode=+e.target.value;peer=0;investigate().then(()=>$("episodes")?.focus())};
+  $("episodes").onchange=e=>{episode=+local[+e.target.value].id;peer=0;investigate().then(()=>$("episodes")?.focus())};
   const medians=new Map(hours.map(h=>[h.hour,h.peer_median]));
   const series=labels.map(t=>medians.get(t.slice(0,13)+":00:00")??null);
   const links=new Map();
@@ -162,7 +166,7 @@ async function investigate(){
   const peers=[...links].sort((a,b)=>b[1].length-a[1].length);
   let exclude=false;
   function draw(){
-    plot([{values:series,name:"Peer median"},{values:ep.channels.map(c=>c.pm),name:catalog.names[ep.site]}],labels,"PM2.5");
+    plot([{values:series,name:"Peer median"},{values:ep.channels.map(c=>c.pm),name:catalog.network.names[ep.site]}],labels,"PM2.5");
     const peak=hours.slice().sort((a,b)=>Math.abs(b.exclusion_delta)-Math.abs(a.exclusion_delta))[0];
     $("exclude").textContent=exclude?"Restore original":"Exclude station";
     $("exclude").disabled=!peak;
@@ -176,19 +180,39 @@ async function investigate(){
       const trace=v=>path(v,i=>4+i*292/Math.max(1,v.length-1),x=>85-76*(x-lo)/span);
       $("impact").innerHTML+=`<div class="legend"><span class="teal">Observed</span>${exclude?'<span class="amber">Excluded</span>':""}</div><svg viewBox="0 0 300 96" role="img" aria-label="Hourly means for complete episode hours" fill="none" stroke-width="2.5"><path d="${trace(left)}" stroke="#00796d"/>${exclude?`<path d="${trace(right)}" stroke="#c45421" stroke-dasharray="5 3"/>`:""}</svg>`;
     }
-    $("mode").textContent=(exclude?"Exclusion scenario":"Archive")+" · Delhi · Nov–Dec 2025 · IST · µg/m³";
+    $("mode").textContent=(exclude?"Exclusion scenario":"Archive")+` · ${ep.city} · ${seasonText} 2025 · IST · µg/m³`;
     publish({mode:exclude?"exclusion":"archive",site:ep.site,selected_peer:peers[peer]?.[0],episode:ep,policy:"12 identical quarters · 4/4 hourly peers"},ep.channels,
       `${ep.label}, ${clock(ep.first_label)} – ${clock(ep.last_label)} 2025 IST. ${ep.n_quarters} consecutive readings of ${ep.pm} µg/m³. ${ep.hours_with_divergence}/${hours.length} full hours with unusual peer differences.`+(exclude?` Largest mean change on exclusion: ${signed(peak.exclusion_delta)} µg/m³.`:""));
   }
   if(peers.length){
-    $("peers").innerHTML=`<label>Historically correlated station<select id="peer">${options(peers.map(([s,list])=>catalog.names[s]+" · "+list.length+"h"),peer)}</select></label><div id="edge"></div>`;
+    $("peers").innerHTML=`<label>Historically correlated station<select id="peer">${options(peers.map(([s,list])=>catalog.network.names[s]+" · "+list.length+"h"),peer)}</select></label><div id="edge"></div>`;
     function edge(){
       const list=peers[peer][1], max=list.reduce((a,b)=>a.residual>b.residual?a:b);
       $("edge").innerHTML=`<small>Feb–Mar 2025 · ${max.support} shared hours · r = ${fmt(max.rho,3)}</small>
       <div class="line"><b>Largest deviation · ${clock(max.hour)}</b><p>Residual ${fmt(max.residual,3)} exceeds the historical 99th percentile of ${fmt(max.cutoff,3)}.</p></div>
       <details><summary>How is this measured?</summary><p>Absolute distance from the historical median log ratio of (1 + PM2.5) at the two sites. Nearby pollution sources can also explain a difference.</p></details>`;
     }
-    $("peer").onchange=e=>{peer=+e.target.value;edge();draw()};
+    const network=document.createElement("div");
+    $("peers").append(network);
+    function graph(){
+      const top=peers.slice(0,5);
+      if(peer>=5)top[4]=peers[peer];
+      const height=top.length*36;
+      network.innerHTML=`<h3 class="line">Historical links</h3>
+        <small>Hours above the cutoff per peer · up to five shown</small>
+        <div class="linkTree"><svg viewBox="0 0 70 ${height}" aria-hidden="true">
+        ${top.map(([id,list],i)=>`<path d="M10 ${height/2} C38 ${height/2},30 ${18+i*36},66 ${18+i*36}" fill="none" stroke="${peers[peer][0]===id?"#00796d":"#a1bfbd"}" stroke-width="${1+4*list.length/hours.length}"/><circle cx="66" cy="${18+i*36}" r="3" fill="#00796d"/>`).join("")}
+        <circle cx="10" cy="${height/2}" r="8" fill="#bf501e"/></svg>
+        <div>${top.map(([id,points])=>`<button class="linkRow" data-peer="${peers.findIndex(p=>p[0]===id)}" aria-pressed="${peers[peer][0]===id}"><span>${station(id)}</span><b>${points.length}h</b></button>`).join("")}</div></div>
+        <small>Orange node · ${name}. Thicker links show more unusual hours.</small>`;
+      network.querySelectorAll("button").forEach(btn=>btn.onclick=()=>{
+        $("peer").value=btn.dataset.peer;
+        $("peer").onchange({target:$("peer")});
+        network.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+      });
+    }
+    $("peer").onchange=e=>{peer=+e.target.value;edge();graph();draw()};
+    graph();
     edge();
   }else $("peers").textContent="No historical threshold exceeded.";
   $("exclude").onclick=()=>{exclude=!exclude;draw()};
@@ -309,13 +333,189 @@ async function start(){
     const response=await fetch("/catalog");
     if(!response.ok)throw Error();
     catalog=await response.json();
+    trace(response);catalogRuntime=$("runtime").textContent;
     archivePair=catalog.lead;
     $("investigate").onclick=investigate;
+    $("network").onclick=networkView;
+    $("explore").onclick=explorer;
+    $("lab").onclick=labView;
     $("trend").onclick=()=>trend(archivePair);
-    investigate();
+    networkView();
   }catch{
     $("view").innerHTML='Could not load the archive. <button id="reload">Reload</button>';
     $("reload").onclick=()=>location.reload();
   }
+}
+
+// Natural Earth 1:50m populated places, projected into the coastline SVG in index.html.
+const cities={Delhi:[168,64],Mumbai:[120,179],Bengaluru:[171,252],Hyderabad:[181,199],
+              Kolkata:[290,137],Lucknow:[208,86]};
+const pct=n=>fmt(n*100,1)+"%";
+let city="Delhi",season="winter",browseCity="All",browseSeason="winter",labScenario="block6";
+function page(tab,label){
+  request++;
+  mode(false,label);
+  $("trend").setAttribute("aria-pressed",false);
+  $(tab).setAttribute("aria-pressed",true);
+  $("mode").textContent=label;
+  $("runtime").textContent=catalogRuntime;
+}
+function openRun(id){
+  episode=Number(id);
+  peer=0;
+  window.scrollTo(0,0);
+  investigate();
+}
+function networkView(){
+  page("network","Historical archive · India · 2025 · IST");
+  const net=catalog.network, rows=net.comparisons;
+  const current=rows.filter(r=>r.season===season);
+  const total=f=>current.reduce((n,r)=>n+f(r),0);
+  const compare=(c,s)=>rows.find(r=>r.city===c&&r.season===s);
+  const r=compare(city,season);
+  const cases=catalog.episodes.filter(e=>e.city===city&&e.season===season);
+  const longest=cases[0];
+  const evidence=net.strata.filter(v=>v.city===city&&v.season===season);
+
+  const stats=net.graph.find(x=>x.city===city&&x.season===season);
+  const range=season==="winter"?"November – December":"April – May";
+  const cards=[[total(x=>x.stations),"Monitoring stations"],[total(x=>x.episodes),"Repeated-value episodes"],
+    [total(x=>x.strict.distortion_ge10),"Turnover effects ≥10 µg/m³"],[total(x=>x.both_end_ist_and_rising.length),"Reversals under both rules"]];
+  $("view").innerHTML=`<div class="title"><div><h1>Air quality reliability</h1><p>Six cities · ${range} 2025 · PM2.5 monitoring</p></div>
+    <div class="switch"><button id="summer" aria-pressed="${season==="summer"}">Apr–May</button><button id="winter" aria-pressed="${season==="winter"}">Nov–Dec</button></div></div>
+    <div class="stack"><div class="tiles">${cards.map(([n,title])=>`<section><b class="big">${n}</b><span>${title}</span></section>`).join("")}</div>
+    <div class="networkGrid">
+    <section class="map"><h2>Monitoring network</h2><p>Select a city to inspect its evidence</p>
+    <div class="geo">${$("geography").innerHTML}
+    ${Object.entries(cities).map(([loc,[x,y]])=>`<button class="pin" style="left:${100*x/396}%;top:${100*y/348}%" aria-pressed="${city===loc}" data-city="${loc}"><span class="${["Mumbai","Delhi"].includes(loc)?"west":""}">${loc}</span></button>`).join("")}</div>
+    <small>City locations · Natural Earth · No station coordinates</small></section>
+    <section class="cityReport"><div class="flex"><h2>${city}</h2><span class="badge">${r.stations} stations</span></div>
+    <p>${fmt(r.station_hours)} station-hours · ${pct(r.incomplete/r.station_hours)} incomplete</p>
+    <div class="feature"><div class="label">${longest?"Longest repeated reading":"Channel review"}</div>
+    ${longest?`<h2>${station(longest.site)}</h2><div class="big">${longest.n_quarters/4} h <small>at ${fmt(longest.pm)} µg/m³</small></div>
+    <p>${longest.n_quarters} consecutive readings · ${clock(longest.first_label)}</p>
+    <button id="featured" class="primary">Investigate episode →</button>`:"No run reached 12 identical labels."}</div>
+    <div class="flex"><b>${r.episodes} flagged episodes</b><button id="browse">View episodes →</button></div>
+    <div class="line"><h3>Missing quarters by peer pollution</h3>
+    <div class="twins">${evidence.map(e=>`<div><small>${e.high?"Highest fifth":"Lower four fifths"}</small><b class="big">${fmt(100*e.fraction_missing,2)+"%"}</b></div>`).join("")}</div>
+    <small>Peer threshold ${fmt(evidence[0].threshold)} µg/m³ · Association only</small></div></section>
+    <section class="seasonPanel"><h2>Seasonal comparison</h2><p>Hours with at least 10 µg/m³ of change from station turnover</p>
+    <div class="legend"><span class="teal">Nov–Dec</span><span class="amber">Apr–May</span></div>
+    ${Object.keys(cities).map(loc=>`<button class="compareCity" data-city="${loc}" aria-pressed="${loc===city}"><b>${loc}</b><div>${["winter","summer"].map(s=>{
+      const count=compare(loc,s).strict.distortion_ge10;
+      return `<div class="track"><i style="width:${100*count/Math.max(...rows.map(v=>v.strict.distortion_ge10))}%"></i><span>${count}</span></div>`;
+    }).join("")}</div></button>`).join("")}
+    <small>Counts use four quarters per hour. Available comparisons differ by city.</small></section>
+    </div>
+    <section><h2>${city} · Evidence behind the numbers</h2>
+    <div class="twins"><div><p>Panel changes reached 10 µg/m³ in <b>${r.strict.distortion_ge10} of ${fmt(r.strict.comparable)}</b> supported adjacent hours. Allowing three valid quarters changes that to <b>${r.min3.distortion_ge10} of ${fmt(r.min3.comparable)}</b>.</p>
+    <p>${r.strict.reversals} material direction reversals under the strict rule. ${r.both_end_ist_and_rising.length} also held under the relaxed rule.</p></div>
+    <div><p>${stats?`${stats.evaluated_edges} historical station pairs · ${fmt(stats.exceedances)} of ${fmt(stats.pair_hours)} pair-hours exceeded their historical thresholds.`:"No qualifying historical pairs."}</p>
+    <p>Real local variation can also explain unusual readings. A flag calls for review and cannot identify a faulty sensor.</p></div></div>
+    <details><summary>How to read the comparison</summary><p>Both seasons use the same stations with source rows in at least 90% of hours in each season. A repeat is at least 12 consecutive identical quarter-hour readings. Turnover is the difference between all-reporting and same-site changes. A reversal requires opposite signs, both beyond ±5 µg/m³. The peer proxy excludes the target and requires three available peers with at least three valid quarters each.</p></details></section></div>`;
+  document.querySelectorAll("[data-city]").forEach(btn=>btn.onclick=()=>{
+    const selector=btn.classList.contains("pin")?".pin":".compareCity";
+    city=btn.dataset.city;networkView();
+    document.querySelector(selector+'[aria-pressed="true"]').focus({preventScroll:true});
+  });
+  for(const id of ["winter","summer"])$(id).onclick=()=>{season=id;networkView();$(id).focus()};
+  if(longest)$("featured").onclick=()=>openRun(longest.id);
+  $("browse").onclick=()=>{browseCity=city;browseSeason=season;explorer();window.scrollTo(0,0)};
+  publish({mode:"network",season,city,comparisons:current,policy:"4/4 strict · 3/4 sensitivity"},
+    current.map(v=>({location:v.city,stations:v.stations,episodes:v.episodes,incomplete:v.incomplete,
+      station_hours:v.station_hours,strict_effects:v.strict.distortion_ge10,strict_pairs:v.strict.comparable,
+      relaxed_effects:v.min3.distortion_ge10,relaxed_pairs:v.min3.comparable,robust_reversals:v.both_end_ist_and_rising.length})),
+    `${city} · ${range} 2025. ${r.episodes} flagged episodes across ${r.stations} stations. ${r.strict.distortion_ge10} of ${r.strict.comparable} adjacent comparisons reached an absolute turnover effect of 10 µg/m³.`);
+}
+function explorer(){
+  page("explore","Episode archive · India · 2025 · IST");
+  $("view").innerHTML=`<div class="title"><div><h1>Repeated readings</h1><p>Explore runs of at least 12 consecutive identical PM2.5 readings.</p></div></div>
+    <section><div class="filters"><label>City<select id="cities">${["All",...Object.keys(cities)].map(c=>`<option ${c===browseCity?"selected":""}>${c}</option>`).join("")}</select></label>
+    <label>Period<select id="period"><option value="winter">Nov–Dec</option><option value="summer">Apr–May</option><option value="all">Both periods</option></select></label>
+    <label>Station<input type="search" id="search" placeholder="Name or station ID"></label>
+    <label>Review signals<select id="signals"><option value="">All repeats</option><option value="multiple signals">Multiple signals</option><option value="repeat">Repeat only</option></select></label></div>
+    <p>Multiple signals means a repeat, a varying companion channel and an unusual historical peer difference.</p>
+    <div id="runs"></div></section>`;
+  $("period").value=browseSeason;
+  function list(){
+    browseCity=$("cities").value;browseSeason=$("period").value;
+    const q=$("search").value.toLowerCase().trim();
+    const results=catalog.episodes.filter(r=>(browseCity==="All"||r.city===browseCity)
+      &&(browseSeason==="all"||r.season===browseSeason)&&(!$("signals").value||r.review===$("signals").value)
+      &&(catalog.network.names[r.site]+" "+r.site).toLowerCase().includes(q)).sort((a,b)=>b.n_quarters-a.n_quarters);
+    $("runs").innerHTML=`<p class="line" role="status">${results.length} episodes · longest first</p>`+
+      (results.length?`<div class="scroll"><table><thead><tr><th>Station</th><th>City</th><th>First label</th><th>µg/m³</th><th>Duration</th><th>Unusual peer hours</th><th>Review</th></tr></thead><tbody>
+      ${results.map(r=>`<tr><td><button data-run="${r.id}">${station(r.site)} ↗</button></td><td>${r.city}</td><td>${clock(r.first_label)}</td><td>${fmt(r.pm)}</td><td>${r.n_quarters/4} h</td><td>${r.hours_with_divergence}</td><td>${r.review}</td></tr>`).join("")}</tbody></table></div>`:"<p>No matches. Try another period or a shorter station name.</p>");
+    document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>openRun(b.dataset.run));
+    if(results.length)publish({mode:"episodes",results,policy:"12 or more identical quarters"},results.map(r=>({...r,name:catalog.network.names[r.site]})),`${results.length} archived episodes for ${browseCity}, ${browseSeason} 2025, matching the selected filters.`);
+    else $("actions").hidden=true;
+  }
+  for(const id of ["period","signals","cities","search"])$(id).oninput=list;
+  list();
+}
+const scenarios={random10:"Random 10%",random30:"Random 30%",block3:"3-hour outage",block6:"6-hour outage",
+  block12:"12-hour outage",shared6:"Three related sites · 6h",peak20:"Highest fifth missing"};
+const methods={last:"Last reading",median:"Peer median",weighted:"Weighted peers"};
+let catalogRuntime="",sample=0;
+function labView(){
+  page("lab","Offline experiment · Delhi · 15–31 Dec 2025 · IST");
+  const lab=catalog.network.lab;
+  if(!lab){
+    $("view").textContent="No trial archive. Run python -m evaluation.reconstruct and rebuild the dashboard.";
+    return;
+  }
+  const result=lab.trials[labScenario];
+  const trial=result.examples[sample];
+  const metrics=result.metrics;
+  const scores=metrics.common;
+  const smallest=Math.min(...Object.values(scores).map(m=>m.mae));
+  const gate=lab.gate;
+  $("view").innerHTML=`<div class="title"><div><h1>Reconstruction lab</h1><p>Hide recorded readings and compare three estimates against the original.</p></div>
+    <span class="badge">Experimental · excluded from audits</span></div>
+    <div class="stack"><section class="filters"><label>Loss scenario<select id="scenario">${Object.entries(scenarios).map(([key,v])=>`<option value="${key}" ${key===labScenario?"selected":""}>${v}</option>`).join("")}</select></label>
+    <label>Archived test case<select id="sample">${options(result.examples.map((v,i)=>`${i+1}. ${catalog.network.names[v.site]} · ${clock(v.time)}`),sample)}</select></label></section>
+    <div class="grid"><section><div class="flex"><h2>${station(trial.site)} · ${clock(trial.time)}</h2><small>Seed ${trial.seed}</small></div>
+    <p>${trial.peers} fitted peers available · ${trial.age===null?"No recent reading":trial.age+"h since last visible reading"}</p>
+    <div id="trial"></div></section>
+    <section><h2>Mean absolute error</h2><p>Lower is better · ${fmt(scores.last.total)} shared targets</p>
+    ${Object.entries(methods).map(([key,label])=>`<div class="line"><div class="flex"><b>${label}</b><b class="${scores[key].mae===smallest?"teal":""}">${fmt(scores[key].mae)} µg/m³</b></div>
+    <div class="gauge"><i style="width:${100*scores[key].mae/Math.max(...Object.values(scores).map(m=>m.mae))}%"></i></div><small>Answered ${fmt(metrics.all[key].answered)} / ${fmt(metrics.all[key].total)}</small></div>`).join("")}</section></div>
+    <section><h2>Where reconstruction breaks down</h2>
+    <p>Across ${fmt(lab.targets)} attempted estimates at ${fmt(lab.distinct)} distinct station-hours, the answer depends on which observations disappear. Select a loss scenario to replay it.</p>
+    <div class="scroll"><table><thead><tr><th>Scenario</th><th>Last MAE</th><th>Median MAE</th><th>Weighted MAE</th><th>Weighted bias</th><th>Interval coverage</th></tr></thead>
+    <tbody>${Object.entries(scenarios).map(([key,label])=>{
+      const v=lab.trials[key].metrics;
+      return `<tr><td><button data-scenario="${key}" aria-pressed="${key===labScenario}">${label}</button></td>
+      ${Object.keys(methods).map(m=>`<td>${fmt(v.common[m].mae)}</td>`).join("")}
+      <td>${signed(v.all.weighted.bias)}</td><td>${pct(v.all.weighted.coverage)}</td></tr>`;
+    }).join("")}</tbody></table></div>
+    <p>MAE uses cases answered by every method. Bias and interval coverage use all weighted answers. Errors in µg/m³. The intervals target 90% coverage.</p>
+    <div class="soft"><b>Why the estimates stay separate</b><p>On validation blocks, weighted peers reduced error from ${fmt(gate.block_mae.scores.median)} to ${fmt(gate.block_mae.scores.weighted)} µg/m³. They misclassified ${pct(gate.direction_error.scores.weighted)} of trend directions versus ${pct(gate.direction_error.scores.matched)} for the same-site comparison.</p></div>
+    <small>38 stations fitted on November data. Twelve evenly spaced examples per scenario replay stored predictions. No naturally missing label has a known answer.</small></section></div>`;
+  function draw(state){
+    const reveal=state===2,masked=state===1;
+    const max=Math.max(1,...Object.keys(methods).map(m=>trial.bands[m]?.[1]??trial[m]??0),reveal?trial.truth:0);
+    const action=["Hide & compare","Reveal original","Reset trial"][state];
+    $("trial").innerHTML=`<div class="soft flex"><div><small>Recorded concentration</small><b class="big">${masked?"Hidden":fmt(trial.truth)+" µg/m³"}</b></div>
+      <button id="advance" class="primary">${action}</button></div>`+
+      (!state?"<p>The experiment withheld this measurement before estimating it. Replay the saved trial to inspect each answer.</p>":
+      Object.entries(methods).map(([m,label])=>{
+        const value=trial[m], band=trial.bands[m];
+        if(value==null)return `<p>${label} abstained · ${esc(trial.abstention[m])}</p>`;
+        return `<div class="line"><div class="flex"><b>${label}</b><b>${fmt(value)} µg/m³</b></div>
+        <div class="interval">${band?`<i style="left:${100*band[0]/max}%;width:${100*(band[1]-band[0])/max}%"></i>`:""}<b style="left:${100*value/max}%"></b>${reveal?`<em style="left:${100*trial.truth/max}%"></em>`:""}</div>
+        <small>${band?"90% interval "+fmt(band[0])+"–"+fmt(band[1])+(band[2]==="pooled"?" · pooled":""):"Interval unavailable"}${reveal?" · error "+signed(value-trial.truth):""}</small></div>`;
+      }).join("")+`<p>Dot = estimate · shaded band = empirical interval${reveal?" · orange line = recorded value":""}</p>`);
+    $("advance").onclick=()=>{draw((state+1)%3);$("advance").focus({preventScroll:true})};
+    $("actions").hidden=true;
+    if(reveal)publish({mode:"holdout",scenario:labScenario,trial,metrics,policy:"Offline synthetic loss · 38 training sites"},
+      Object.keys(methods).map(m=>({method:m,time:trial.time,site:trial.site,truth:trial.truth,estimate:trial[m],lower:trial.bands[m]?.[0],upper:trial.bands[m]?.[1]})),
+      `${scenarios[labScenario]} · ${trial.site} · ${trial.time}. Recorded ${fmt(trial.truth)} µg/m³. Estimates are offline tests only.`);
+  }
+  draw(0);
+  function select(key){labScenario=key;sample=0;labView();$("scenario").focus()}
+  $("scenario").onchange=e=>select(e.target.value);
+  $("sample").onchange=e=>{sample=+e.target.value;labView();$("sample").focus()};
+  document.querySelectorAll("[data-scenario]").forEach(b=>b.onclick=()=>{select(b.dataset.scenario);window.scrollTo(0,0)});
 }
 start();

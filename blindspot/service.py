@@ -16,7 +16,8 @@ class Evidence:
         self.panel, self.states = panel, states
         self.episodes = catalog["episodes"]
         self.catalog = {**catalog, "simulation":sim, "episodes":[
-            {key: ep[key] for key in ("site","first_label","last_label","n_quarters","pm")}
+            {key: ep[key] for key in ("site","first_label","last_label","n_quarters","pm","city","season",
+                                        "hours_with_divergence","review")}
             | {"id":str(i)} for i,ep in enumerate(self.episodes)]}
 
     def episode(self, key, hour=None):
@@ -27,6 +28,10 @@ class Evidence:
         for point in ep["full_hours"]:
             t = point["hour"]
             if hour is not None and t != hour:
+                continue
+            if (ep["city"],ep["season"]) != ("Delhi","winter"):
+                # Only the Delhi winter hour panel is bundled for live recomputation.
+                output.append(point)
                 continue
             values = self.panel[t]
             peers = [v for s,v in values.items() if s != ep["site"] and v is not None]
@@ -73,7 +78,10 @@ class Evidence:
             if path=="/catalog":
                 return self.catalog
             if path=="/episodes":
-                return self.catalog["episodes"]
+                runs = self.catalog["episodes"]
+                if args.get("scope") == "network":
+                    return runs
+                return [r for r in runs if r["city"]=="Delhi" and r["season"]=="winter"]
             if path.startswith("/episodes/"):
                 return self.episode(path[len("/episodes/"):],args.get("hour"))
             if path=="/audit":

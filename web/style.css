@@ -80,3 +80,50 @@ a{color:var(--teal)}
 .stack>.title{margin-bottom:0}
 @media(min-width:1000px){aside section:last-child .flex button{padding:7px 8px;font-size:13px}}
 #runtime{display:block;font:12px ui-monospace,monospace;color:#526973;overflow-wrap:anywhere;margin-bottom:8px}
+.tiles,.networkGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tiles section{padding:16px 21px;color:var(--muted);font-size:14px}
+.tiles b{color:var(--ink)}
+.networkGrid{grid-template-columns:1.15fr 1fr 1.05fr}
+section.map{background:#10333e;color:white;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.map p,.map small{color:#b8d7d6}
+.geo{position:relative;margin:6px -22px 16px;background:#102f3a}
+.geo svg{width:100%;display:block;mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent)}
+.geo:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#9bdecb0c 1px,transparent 1px),linear-gradient(90deg,#9bdecb0c 1px,transparent 1px);background-size:30px 30px}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:14px;height:14px;padding:0;background:#6de0c8;border:2px solid #0c363d;box-shadow:0 0 0 5px #72e8d321}
+.pin[aria-pressed=true],.pin:hover{background:#ffb56c;border-color:#123e44;box-shadow:0 0 0 8px #ffa84a44}
+.pin span{position:absolute;left:15px;top:-8px;font-size:13px;color:white;text-shadow:0 1px 3px #082b31}
+.pin .west{left:auto;right:15px}
+.pin[aria-pressed=true] span{color:#ffcb8b}
+.switch{display:flex;border:1px solid var(--line);padding:4px;border-radius:9px;background:white}
+.switch button{border:0}
+.switch [aria-pressed=true]{background:var(--ink);color:white}
+.feature{background:#eaf6f2;padding:18px 16px;margin:14px 0;border-radius:10px}
+.feature h2{margin:6px 0}
+.feature .primary{margin-top:13px}
+.feature small{letter-spacing:normal;font-weight:500}
+.cityReport h2,.channel b{overflow-wrap:anywhere}
+.compareCity,.linkRow{width:100%;display:grid;grid-template-columns:90px 1fr;align-items:center;text-align:left;border-color:transparent;padding:7px;gap:5px;font-size:13px}
+.track{display:grid;grid-template-columns:1fr 26px;align-items:center;text-align:right;font-size:12px}
+.track i,.gauge i,.linkRow i{height:7px;display:block;background:#087e72;border-radius:3px}
+.track+.track i{background:repeating-linear-gradient(120deg,#c85824 0 3px,#e78d5c 3px 6px)}
+.linkRow{grid-template-columns:1.6fr 1fr 35px}
+.linkRow i{width:var(--w)}
+.filters{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.filters label{flex:1;min-width:145px}
+.filters input,.filters select{display:block;width:100%;margin:4px 0}
+.filters input{border-radius:7px;border:1px solid #ccd9da;padding:9px}
+.gauge,.interval{margin:12px 0;background:#edf2f2;border-radius:4px;height:7px;position:relative}
+.interval{height:14px;margin:16px 5px}
+.interval i,.interval b,.interval em{position:absolute;background:#9cdccd;top:0;bottom:0;border-radius:4px}
+.interval b{background:#075b50;width:14px;border-radius:50%;transform:translateX(-50%)}
+.interval em{background:#c45421;width:3px;top:-5px;bottom:-5px}
+@media(max-width:1100px){.networkGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.seasonPanel{grid-column:1/-1}nav{gap:3px}nav button{padding-inline:7px;font-size:14px}header a{display:none}}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}header .flex{padding-top:10px}nav{width:100%;justify-content:space-between}nav button{padding:9px 5px}}
+@media(max-width:680px){.networkGrid{grid-template-columns:1fr}.tiles{gap:8px}.tiles section{padding:12px}.filters{gap:7px}nav{justify-content:flex-start}nav button{font-size:13px}.geo{margin-inline:-14px}.pin span{font-size:12px}.cityReport .twins{grid-template-columns:1fr 1fr}.title label{min-width:0;width:100%}}
+.cityReport>.flex button{padding:6px 8px;font-size:13px}
+#episodes{max-width:min(465px,87vw)}
+.pin:before{content:"";position:absolute;inset:-9px}
+@media(max-width:400px){.pin span{font-size:10px}.map small{font-size:11px}}
+.linkTree{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:5px;margin:10px 0}
+.linkRow{grid-template-columns:minmax(0,1fr) 32px;height:36px}
+.linkRow span{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}

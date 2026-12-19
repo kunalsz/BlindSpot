@@ -19,7 +19,7 @@ def package():
         target.parent.mkdir(exist_ok=True)
         copyfile(file,target)
         build.update(target.read_bytes())
-    raw = json.dumps(dict(catalog=data.catalog,panel=data.panel,states=data.states,
+    raw = json.dumps(dict(catalog=data.bundle,panel=data.panel,states=data.states,
                           sim=data.api.catalog["simulation"]),allow_nan=False).encode()
     payload = gzip.compress(raw,mtime=0)
     (dest/"archive.json.gz").write_bytes(payload)
