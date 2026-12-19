@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .service import Evidence
+from .monitor import read_live
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = {"/":("index.html","text/html"),"/style.css":("style.css","text/css"),
@@ -35,6 +36,14 @@ def serve(event, get_archive):
     if method=="GET" and path in STATIC:
         file,mime = STATIC[path]
         return response((ROOT/"web"/file).read_text(),mime=mime)
+    if method == "GET" and path == "/live":
+        if os.getenv("AWS_SAM_LOCAL") or not os.getenv("CASES_TABLE"):
+            return response({"error": "offline"}, 503)
+        try:
+            return response(read_live())
+        except Exception as exc:
+            print(json.dumps({"live_error": type(exc).__name__}))
+            return response({"error": "unavailable"}, 503)
     if path=="/health":
         return health(event,None)
     try:

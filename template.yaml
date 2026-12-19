@@ -1,5 +1,14 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
+Parameters:
+  CasesTable:
+    Type: String
+    Default: offline
+    AllowedPattern: '[a-zA-Z0-9_.-]+'
+  FeedBucket:
+    Type: String
+    Default: offline
+    AllowedPattern: '[a-z0-9.-]+'
 Resources:
   Api:
     Type: AWS::Serverless::HttpApi
@@ -21,7 +30,28 @@ Resources:
       MemorySize: 256
       LoggingConfig:
         LogGroup: !Ref ApiLogs
+      Environment:
+        Variables:
+          CASES_TABLE: !Ref CasesTable
+          FEED_BUCKET: !Ref FeedBucket
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:Scan
+              Resource: !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${CasesTable}'
+            - Effect: Allow
+              Action: s3:GetObject
+              Condition:
+                StringEquals:
+                  s3:ResourceAccount: !Ref AWS::AccountId
+              Resource: !Sub 'arn:${AWS::Partition}:s3:::${FeedBucket}/delhi/*'
       Events:
+        Live:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: '/live'
+            Method: GET
         Route0:
           Type: HttpApi
           Properties:

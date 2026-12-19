@@ -136,3 +136,40 @@ section.map{background:#10333e;color:white;display:flex;flex-direction:column;ju
 .replayEvent:first-child{border-color:#ce7419;background:#fff7eb}
 #statusReplay{overflow-wrap:anywhere}
 #plotReplay svg{font:15px system-ui;fill:#536b73}
+
+nav{gap:3px}
+nav button{padding-inline:10px}
+.liveGrid{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.85fr);gap:18px;align-items:start}
+.liveFilters{display:flex;gap:8px;margin:14px 0}
+.liveFilters input{border:1px solid #ccd9da;border-radius:7px;padding:8px;min-width:0;width:100%;font-size:14px}
+.liveFilters select{max-width:51%}
+.liveRow{display:grid;grid-template-columns:minmax(0,1fr) 62px 76px;gap:6px;align-items:center;text-align:right;width:100%;font-size:14px}
+.liveRow>span:first-child{text-align:left;overflow-wrap:anywhere}
+.liveRow small{display:block;font-weight:400}
+button.liveRow{padding:10px 6px;border:1px solid transparent;border-bottom-color:var(--line)}
+.liveRow.liveHeading{padding:6px;font-size:12px;color:var(--muted)}
+#stationList{max-height:550px;overflow:auto}
+.caseStrip{display:flex;gap:9px;overflow:auto;padding:6px 2px 4px}
+.caseStrip button{flex:none;text-align:left}
+.caseStrip .urgent{background:#fff1df;border-color:#eaaa68;color:#864110}
+.monitorChart{margin:14px 0 6px;font-size:15px;fill:var(--muted)}
+.peerKey{color:#566986}
+.evidenceTitle{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.caseNote{padding:14px;border-left:3px solid var(--teal);background:#f2f7f7;margin-top:10px;overflow-wrap:anywhere}
+.caseNote summary{cursor:pointer;color:var(--teal);margin-top:6px;font-size:14px}
+#stationFocus{overflow-wrap:anywhere;scroll-margin-top:8px}
+@media(max-width:860px){.liveGrid{grid-template-columns:1fr}#stationList{max-height:240px}}
+@media(max-width:620px){nav button{padding:9px 5px;font-size:13px}.liveRow{font-size:13px;grid-template-columns:minmax(0,1fr) 48px 64px}.caseStrip button{white-space:normal;max-width:85%}.liveFilters select{padding:6px;font-size:13px}}
+
+#monitor{padding-bottom:30px}
+#inspectTime{width:100%;margin:14px 0 4px;accent-color:var(--teal)}
+#pointReading{display:block;font-size:14px;font-weight:600}
+@media(max-width:620px){
+  nav{gap:0;justify-content:space-between}
+  .caseStrip{display:grid}
+  .caseStrip button{max-width:100%}
+  #stationFocus .replayNumbers{justify-content:space-between;gap:8px}
+  #stationFocus .big{font-size:20px}
+  #stationFocus .replayNumbers small{font-size:11px}
+  .monitorChart{font-size:21px}
+}

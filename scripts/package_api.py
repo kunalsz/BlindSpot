@@ -13,7 +13,7 @@ def package():
     dest = Path(".sam-input")
     dest.mkdir(exist_ok=True)
     build = hashlib.sha256()
-    for file in ("blindspot/handler.py","blindspot/audit.py","blindspot/service.py","blindspot/replay.py",
+    for file in ("blindspot/monitor.py","blindspot/handler.py","blindspot/audit.py","blindspot/service.py","blindspot/replay.py",
                  "web/index.html","web/style.css","web/app.js"):
         target = dest/file
         target.parent.mkdir(exist_ok=True)

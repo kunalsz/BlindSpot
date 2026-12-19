@@ -9,6 +9,17 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7F • Live monitoring
+
+Start the [signed loopback bridge](#iam-protected-cloud-dashboard) and open [Live](http://127.0.0.1:8046/#live). The browser checks for updates once a minute while this tab is selected. **Refresh now** reads saved evidence. Only the independent 15-minute ingestion job calls OpenAQ. Network, Replay and the other tabs continue to use the 2025 archive.
+
+- Select an active or recently observed incident to inspect its status, measurement times, evidence and archive references. The list includes active incidents and those seen within 24 hours of the latest poll. Search stations or filter by incident, missing reading or age. Rows correspond to PM2.5 sensors. A location may have multiple sensors.
+- The poll time is the data cutoff. Reading age measures minutes from the latest usable period end to the dashboard request. Age at incident assessment stays fixed to its original check. The three-hour filter is a viewing aid. The incident rule also requires peer support and consecutive checks.
+- Move the chart slider to inspect any of the last 96 quarter-hours. The comparison uses at least five other locations at the same period end. A blank slot can reflect delayed publication. Internal gaps count absent slots between the first and last usable readings only.
+- The monitor flags polls at least 30 minutes old, incomplete assessments and failed refreshes. After a refresh failure, displayed ages remain frozen with the previous snapshot. Offline Python and SAM-local previews show an availability message.
+
+The signed `GET /live` Lambda reads the incident table and the corresponding compressed Delhi poll from S3. The response excludes the raw provider payload. Each refresh scans the incident register, so read costs will increase with history. For a new deployment, supply the `Cases` and `Archive` outputs of `blindspot-feed` as the dashboard parameters `CasesTable` and `FeedBucket`. Recheck these values if replacing the feed stack.
+
 ## Phase 7E • Incident register
 
 After each Delhi poll the ingestion Lambda evaluates the archived readings and updates a private DynamoDB table in the `blindspot-feed` stack. Read the register from a terminal with the existing Mumbai AWS profile.
@@ -29,7 +40,7 @@ The register keeps one row per incident plus a rolling state row per sensor. A c
 
 ## Phase 7D • Scheduled Delhi ingestion
 
-The separate `blindspot-feed` SAM stack in Mumbai polls every 15 minutes when enabled. It has no API or public dashboard route. The private dashboard continues to serve the historical archive. Polling, storage, logs, alarms and the secret can incur charges even when no one opens the site.
+The separate `blindspot-feed` SAM stack in Mumbai polls every 15 minutes when enabled. It has no API or public dashboard route. The private dashboard reads saved polls and serves the historical archive. Polling, storage, logs, alarms and the secret can incur charges even when no one opens the site.
 
 **Setup and controls.** Use the existing SAM environment, AWS profile `blindspot` and a working OpenAQ key. The helper creates or replaces the plain-string secret `blindspot/openaq` directly in Mumbai Secrets Manager through a hidden terminal prompt. Run it only on initial setup or key rotation. The next poll reloads the secret.
 
@@ -110,7 +121,7 @@ curl -sS http://127.0.0.1:8045/simulate -H 'Content-Type: application/json' \
 
 ### IAM-protected cloud dashboard
 
-The Mumbai stack uses a regional HTTP API with AWS_IAM on all nine routes. It is internet-reachable and requires signed requests. An unsigned browser visit returns 403. This is IAM access control, not a VPC-only endpoint. No public data link is provided. The SAM-local environment is for development and does not demonstrate cloud authentication.
+The Mumbai stack uses a regional HTTP API with AWS_IAM on all ten routes. It is internet-reachable and requires signed requests. An unsigned browser visit returns 403. This is IAM access control, not a VPC-only endpoint. No public data link is provided. The SAM-local environment is for development and does not demonstrate cloud authentication.
 
 Use the SAM Python environment below and a temporary AWS CLI profile with CloudFormation DescribeStacks for this stack and execute-api Invoke for the API. Sign in again only if necessary. Run from the repo root.
 
@@ -123,7 +134,7 @@ Open http://127.0.0.1:8046/ in a new tab on this computer. The loopback bridge s
 
 For the video, show the AWS Lambda request ID after Simulate outage and find the same ID in the stack's ApiLogs CloudWatch log group. The template sets a three-day log retention and throttles the default stage to five requests per second with burst ten. These limits do not cap billing. Monitor credits and configure a budget alert in the AWS account.
 
-For an authorized update, rebuild with `.venv/bin/python -m scripts.package_api` and `PATH="$PWD/.sam-env/bin:$PATH" .sam-env/bin/sam build`. Use `.sam-env/bin/sam deploy --profile blindspot --region ap-south-1 --stack-name blindspot --resolve-s3 --capabilities CAPABILITY_IAM --confirm-changeset` and review changes before execution. Keep all routes signed. After judging, if retiring the service, run `.sam-env/bin/sam delete --stack-name blindspot --region ap-south-1 --profile blindspot` and review residual artifacts and charges. Leave shared SAM storage intact.
+For an authorized update, rebuild with `.venv/bin/python -m scripts.package_api` and `PATH="$PWD/.sam-env/bin:$PATH" .sam-env/bin/sam build`. Use `.sam-env/bin/sam deploy --profile blindspot --region ap-south-1 --stack-name blindspot --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides CasesTable=TABLE_NAME FeedBucket=BUCKET_NAME --confirm-changeset` with the feed outputs described above and review changes before execution. Keep all routes signed. After judging, if retiring the service, run `.sam-env/bin/sam delete --stack-name blindspot --region ap-south-1 --profile blindspot` and review residual artifacts and charges. Leave shared SAM storage intact.
 
 ## Phase 4 • Local investigation interface
 

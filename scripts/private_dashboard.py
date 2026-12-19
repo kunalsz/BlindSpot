@@ -32,7 +32,7 @@ class Bridge(BaseHTTPRequestHandler):
             if not 0 < size <= 4096:
                 return self.send_error(413)
             body = self.rfile.read(size)
-        elif re.fullmatch(r"/(?:app\.js|style\.css|catalog|audit|episodes(?:/[0-9]+)?|health)?",target.path):
+        elif re.fullmatch(r"/(?:app\.js|style\.css|live|catalog|audit|episodes(?:/[0-9]+)?|health)?",target.path):
             body = b""
         else:
             return self.send_error(404)

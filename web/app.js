@@ -9,9 +9,11 @@ let catalog, archivePair, report, request=0, episode=0, peer=0, filter="", sort=
 const source="https://github.com/Vonter/india-cpcb-aqi";
 const limitation="Station sample only. No official AQI, causal diagnosis or inferred replacement.";
 const station = s => esc(catalog.network.names[s]);
-let playback;
+let playback, liveTimer;
 function mode(investigation,label) {
   clearInterval(playback);
+  clearTimeout(liveTimer);
+  document.querySelector("footer").hidden=false;
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",false));
   $("investigate").setAttribute("aria-pressed",investigation);
   $("trend").setAttribute("aria-pressed",!investigation);
@@ -339,11 +341,12 @@ async function start(){
     archivePair=catalog.lead;
     $("investigate").onclick=investigate;
     $("replay").onclick=()=>replayView();
+    $("live").onclick=liveView;
     $("network").onclick=networkView;
     $("explore").onclick=explorer;
     $("lab").onclick=labView;
     $("trend").onclick=()=>trend(archivePair);
-    networkView();
+    if(location.hash==="#live")liveView();else networkView();
   }catch{
     $("view").innerHTML='Could not load the archive. <button id="reload">Reload</button>';
     $("reload").onclick=()=>location.reload();
@@ -522,7 +525,7 @@ function labView(){
   document.querySelectorAll("[data-scenario]").forEach(b=>b.onclick=()=>{select(b.dataset.scenario);window.scrollTo(0,0)});
 }
 
-function replayChart(rows){
+function replayChart(rows, label=clock){
   const top=Math.ceil(Math.max(1,...rows.flatMap(r=>[r.pm,r.other_median]))/50)*50;
   const x=i=>44+620*i/Math.max(1,rows.length-1);
   const y=v=>176-156*v/top;
@@ -532,15 +535,15 @@ function replayChart(rows){
       if(r[key]==null){connected=false;return}
       path+=(connected?"L":"M")+x(i)+" "+y(r[key]);
       connected=true;
-      if(rows.length<25 || i===rows.length-1)points+=`<circle cx="${x(i)}" cy="${y(r[key])}" r="3" fill="${color}"/>`;
+      if(rows.length<25 || i===rows.length-1 || rows[i+1][key]==null)points+=`<circle cx="${x(i)}" cy="${y(r[key])}" r="3" fill="${color}"/>`;
     });
     return `<path d="${path}" fill="none" stroke="${color}" stroke-width="3"/>${points}`;
   }
-  return `<svg viewBox="0 0 684 210" width="100%" role="img" aria-label="PM2.5 and the same-time median across other Delhi stations, through the replay clock">
+  return `<svg viewBox="0 0 684 210" width="100%" role="img" aria-label="PM2.5 and the same-time median across other Delhi stations, through the selected time">
     ${[0,top/2,top].map(v=>`<path stroke="#d9e4e4" d="M44 ${y(v)}H664"/><text x="36" y="${y(v)+5}" text-anchor="end">${v}</text>`).join("")}
     ${line("other_median","#8495ac")}${line("pm","#00816f")}
     ${rows.map((r,i)=>r.event==="opened"?`<path stroke="#ba5a10" stroke-dasharray="5 4" d="M${x(i)} 10V176"/>`:"").join("")}
-    <text x="44" y="202">${clock(rows[0].time)}</text><text x="664" text-anchor="end" y="202">${clock(rows.at(-1).time)}</text>
+    <text x="44" y="202">${label(rows[0].time)}</text><text x="664" text-anchor="end" y="202">${label(rows.at(-1).time)}</text>
   </svg>`;
 }
 
@@ -635,5 +638,164 @@ async function replayView(key="alipur"){
   };
   $("restart").onclick=()=>{pause();index=0;render()};
   render();
+}
+
+const localTime=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"});
+const ist=t=>t?localTime.format(new Date(t)):"—";
+const minutes=n=>n==null?"—":fmt(n,1)+" min";
+function incidentCard(c,cutoff){
+  const repeat=c.kind==="repeat", peak=c.peak;
+  const note=repeat
+    ?`${c.count} readings at ${fmt(c.pm25)} µg/m³ from ${ist(c.start)} to ${ist(c.last_end)}. Threshold reached ${ist(c.threshold_end)}.`
+    :`Measurement age at assessment was ${minutes(c.age_minutes)}. Median across ${c.peer_sites} other locations was ${minutes(c.peer_age_minutes)}.`;
+  return `<div class="caseNote"><div class="flex"><b>${repeat?"Repeated PM2.5":"Reporting delay"}</b>
+    <span class="badge">${esc(c.status)}</span></div><p>${note}</p>
+    ${peak?`<p>Largest difference ${signed(peak.difference)} µg/m³ at ${ist(peak.end)} against a median of ${fmt(peak.peer_pm25)} across ${peak.peer_sites} locations.</p>`:""}
+    ${c.status==="interrupted"?'<p>A gap broke the sequence. Recovery is unconfirmed.</p>':""}
+    <small>First seen ${ist(c.first_seen)} · Last seen ${ist(c.last_seen)} · ${c.polls} ${c.polls===1?"check":"checks"}</small>
+    ${c.status==="active"&&c.last_seen!==cutoff?'<p class="amber">Awaiting a fresh assessment.</p>':""}
+    <details><summary>Evidence references</summary><small>${esc(c.pk)} / ${esc(c.id)}<br>First poll · ${esc(c.first_archive)}<br>Latest evidence · ${esc(c.archive)}</small></details></div>`;
+}
+
+function liveView(){
+  page("live","Live monitor · Delhi · IST · CPCB via OpenAQ");
+  document.querySelector("footer").hidden=true;
+  const token=request;
+  let snapshot, selected, inspectTime, busy=false;
+  $("runtime").textContent="";
+  $("view").innerHTML=`<div class="stack" id="monitor">
+    <div class="flex"><div><h1>Delhi station health</h1><p id="sync">Reading the latest poll…</p></div>
+    <button class="primary" id="refresh">Refresh now</button></div>
+    <div id="feedError" role="status" hidden></div>
+    <div id="liveBody" hidden><div class="stack">
+      <div id="feedWarning" hidden class="warning"></div>
+      <div class="tiles" id="feedStats"></div>
+      <div id="queue"></div>
+      <div class="liveGrid">
+        <section class="stationPanel"><div class="flex"><h2>Stations</h2><small id="matches"></small></div>
+          <div class="liveFilters"><input type="search" id="stationQuery" placeholder="Find a station" aria-label="Find a station">
+            <select id="healthFilter" aria-label="Filter stations"><option value="all">All sensors</option>
+            <option value="active">Active incidents</option><option value="old">3 h or older</option><option value="missing">No reading</option></select></div>
+          <div class="liveRow liveHeading"><span>Station</span><span>µg/m³</span><span>Age</span></div>
+          <div id="stationList"></div></section>
+        <section id="stationFocus"></section>
+      </div>
+      <small>PM2.5 · µg/m³ · Measurement periods end at the displayed IST times. All ages are calculated at refresh.
+      A delay or repeat calls for review and cannot establish a sensor fault.</small>
+    </div></div></div>`;
+  function active(id){return snapshot.incidents.some(c=>c.sensor_id===id&&c.status==="active")}
+  function select(id){
+    selected=id;
+    inspectTime=null;
+    renderList();
+    detail();
+    if(matchMedia("(max-width:860px)").matches)$("stationFocus").scrollIntoView({block:"start"});
+  }
+  function renderList(){
+    const filter=$("healthFilter").value, query=$("stationQuery").value.trim().toLowerCase();
+    const rows=snapshot.sensors.filter(s=>s.name.toLowerCase().includes(query)&&
+      (filter==="all"||filter==="active"&&active(s.sensor)||filter==="old"&&s.age>=180||filter==="missing"&&s.value==null));
+    $("matches").textContent=rows.length+" of "+snapshot.sensors.length;
+    $("stationList").innerHTML=rows.map(s=>`<button class="liveRow" data-sensor="${s.sensor}" aria-pressed="${s.sensor===selected}">
+      <span>${esc(s.name.split(",")[0])}<small>${active(s.sensor)?"Active incident":!s.assessed?"Assessment pending":s.status!=="ok"?"Unavailable":s.age>=180?"Older reading":ist(s.latest)}</small></span>
+      <b>${fmt(s.value)}</b><span class="${s.age>=180?"amber":""}">${minutes(s.age)}</span></button>`).join("")||"<p>No stations match.</p>";
+  }
+  function detail(){
+    const s=snapshot.sensors.find(r=>r.sensor===selected);
+    const cases=snapshot.incidents.filter(c=>c.sensor_id===selected);
+    if(!s){
+      $("stationFocus").innerHTML=`<h2>Absent from the latest poll</h2><p>Sensor ${selected}</p>`+
+        cases.map(c=>incidentCard(c,snapshot.cutoff)).join("");
+      return;
+    }
+    const rows=snapshot.times.map((time,i)=>({time,pm:s.pm[i],other_median:s.typical[i]}));
+    $("stationFocus").innerHTML=`<div class="flex"><h2>${esc(s.name)}</h2>
+      <a href="https://explore.openaq.org/locations/${s.location}" target="_blank" rel="noopener">OpenAQ ↗</a></div>
+      <div class="replayNumbers"><div><small>Latest PM2.5</small><b class="big teal">${fmt(s.value)}</b></div>
+      <div><small>Reading age</small><b class="big">${minutes(s.age)}</b></div>
+      <div><small>Internal gaps</small><b class="big">${fmt(s.gaps)}</b></div></div>
+      <small>Period end ${ist(s.latest)} · Sensor ${s.sensor} · ${s.assessed?"Assessed":"Assessment pending"}</small>
+      ${s.aligned?`<div class="monitorChart">${replayChart(rows,ist)}</div><div class="flex"><b class="teal">● Station</b><span class="peerKey">● Other locations’ median</span><small>24 hours</small></div>
+        <input id="inspectTime" type="range" min="0" max="95" aria-label="Inspect measurement period"><output id="pointReading" for="inspectTime"></output><p>Each point uses the same quarter-hour. The median requires five other locations. Blank periods have no usable value.</p>`:
+        `<p class="warning">${s.status==="ok"?"Cadence differs from the 15-minute grid.":s.status==="no_usable_data"?"No usable measurements in this poll.":"Source check unsuccessful."}</p>`}
+      <h3 class="evidenceTitle">Incident evidence</h3>
+      ${cases.map(c=>incidentCard(c,snapshot.cutoff)).join("")||"<p>No active or recently observed incidents.</p>"}`;
+    const slider=$("inspectTime");
+    if(slider){
+      const show=()=>{
+        const r=rows[Number(slider.value)];
+        $("pointReading").textContent=ist(r.time)+" IST · Station "+fmt(r.pm)+" · Median "+fmt(r.other_median)+" µg/m³";
+      };
+      slider.value=Math.max(0,snapshot.times.indexOf(inspectTime||s.latest));
+      slider.oninput=()=>{inspectTime=snapshot.times[Number(slider.value)];show()};
+      show();
+    }
+  }
+  function render(){
+    const {sensors,incidents,cutoff,poll_age}=snapshot;
+    sensors.sort((a,b)=>Number(active(b.sensor))-Number(active(a.sensor))||(b.age??Infinity)-(a.age??Infinity)||a.name.localeCompare(b.name));
+    if(!sensors.some(s=>s.sensor===selected)&&!incidents.some(c=>c.sensor_id===selected))
+      selected=incidents[0]?.sensor_id??sensors[0]?.sensor;
+    const count=incidents.filter(c=>c.status==="active").length;
+    const available=sensors.filter(s=>s.value!=null).length;
+    const cards=[[available+" / "+sensors.length,"Sensors with readings"],[minutes(snapshot.median_age),"Median reading age"],
+      [sensors.filter(s=>s.age>=180).length,"Readings ≥ 3 h old"],[count,"Active incidents"]];
+    $("feedStats").innerHTML=cards.map(([v,name])=>`<section><b class="big">${v}</b>${name}</section>`).join("");
+    $("sync").textContent=`Poll ${ist(cutoff)} IST · Checked ${ist(snapshot.read_at)} · Refreshes every minute`;
+    const warnings=[];
+    if(poll_age>=30)warnings.push(`Last poll was ${poll_age} minutes ago. Data may be stale.`);
+    if(sensors.some(s=>!s.assessed))warnings.push("Some incident assessments are pending.");
+    if(snapshot.missing_focus.length)warnings.push("A monitored focus station is missing from discovery.");
+    if(incidents.some(c=>c.status==="active"&&c.last_seen!==cutoff))warnings.push("Some active incidents have older evidence.");
+    $("feedWarning").hidden=!warnings.length;
+    $("feedWarning").textContent=warnings.join(" ");
+    $("queue").innerHTML=`<h2>Active and recently observed incidents</h2><div class="caseStrip">`+
+      (incidents.map(c=>`<button data-sensor="${c.sensor_id}" class="${c.status==="active"?"urgent":""}">
+      <b>${esc(c.station.split(",")[0])}</b> · ${c.kind==="delay"?"Reporting delay":"Repeated PM2.5"} · ${esc(c.status)}</button>`).join("")||"<small>No signals in the last 24 hours.</small>")+"</div>";
+    const expanded=[...document.querySelectorAll("#stationFocus details")].map(d=>d.open);
+    renderList();
+    detail();
+    document.querySelectorAll("#stationFocus details").forEach((d,i)=>d.open=!!expanded[i]);
+    $("liveBody").hidden=false;
+  }
+  async function refresh(){
+    if(busy||request!==token)return;
+    busy=true;
+    clearTimeout(liveTimer);
+    $("refresh").disabled=true;
+    $("refresh").textContent="Checking…";
+    try{
+      const res=await fetch("/live",{cache:"no-store",signal:AbortSignal.timeout(20000)});
+      const data=await res.json();
+      if(request!==token)return;
+      if(!res.ok||!data.sensors?.length)throw Error(data.error);
+      snapshot=data;
+      trace(res);
+      render();
+      $("feedError").hidden=true;
+    }catch(err){
+      if(request!==token)return;
+      $("feedError").hidden=false;
+      $("feedError").className="warning";
+      $("feedError").textContent=snapshot?"Refresh failed. Showing the last successful snapshot and its original ages.":
+        err.message==="offline"?"Live data requires the signed AWS dashboard on port 8046.":"Could not load the live feed. Check the AWS connection and retry.";
+      if(!snapshot)$("sync").textContent="Live readings unavailable";
+    }finally{
+      if(request===token){
+        busy=false;
+        $("refresh").disabled=false;
+        $("refresh").textContent="Refresh now";
+        liveTimer=setTimeout(refresh,60000);
+      }
+    }
+  }
+  $("stationQuery").oninput=renderList;
+  $("healthFilter").onchange=renderList;
+  $("liveBody").onclick=e=>{
+    const button=e.target.closest("button[data-sensor]");
+    if(button)select(Number(button.dataset.sensor));
+  };
+  $("refresh").onclick=refresh;
+  refresh();
 }
 start();
