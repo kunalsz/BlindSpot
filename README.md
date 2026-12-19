@@ -2,6 +2,10 @@
 
 **What does a completeness check miss?** At Alipur in Delhi, 164 consecutive quarter-hour records show 161 µg/m³ of PM2.5. Four other channels kept changing. BlindSpot helps an analyst inspect that episode, compare historical peers and measure the effect of excluding the station. The original observations remain intact.
 
+## Phase 6 • Reconstruction experiments
+
+[Read the evaluation](reports/reconstruction.md) and [frozen protocol](reports/reconstruction-protocol.md). After preparing the Phase 1 panel, run `.venv/bin/python -m evaluation.reconstruct`. The weighted estimator reduced error during sustained outages but failed the validation requirement for direction accuracy. All estimates remain offline. The dashboard uses original observations only.
+
 ## Phase 5 • Run the AWS SAM demo
 
 The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its two modules, plus a compressed evidence snapshot and version hashes. Keep generated files local pending the publication checks below.
