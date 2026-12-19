@@ -25,6 +25,7 @@ class OpenAQ:
         self.key = key
         self.http = build_opener(NoRedirect())
         self.next_call = 0
+        self.companions = {}
 
     def fetch(self, path, **params):
         url = "https://api.openaq.org/v3/" + path + "?" + urlencode(params)
@@ -45,6 +46,7 @@ class OpenAQ:
             time.sleep(2**attempt)
 
     def discover(self, now):
+        self.companions.clear()
         locations = {}
         page = 1
         while True:
@@ -57,6 +59,7 @@ class OpenAQ:
                     continue
                 sensors = [s["id"] for s in loc["sensors"] if is_pm(s["parameter"])]
                 if sensors:
+                    self.companions[loc["id"]] = loc["sensors"]
                     locations[loc["id"]] = dict(location_id=loc["id"], name=loc["name"],
                                                  sensor_ids=sensors, coordinates=loc["coordinates"])
             if len(rows) < 1000:

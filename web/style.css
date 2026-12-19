@@ -201,3 +201,21 @@ button.liveRow{padding:10px 6px;border:1px solid transparent;border-bottom-color
   #impactDetail td:nth-child(n+3)::before{display:block;font-size:12px;color:var(--muted);content:attr(data-heading)}
   #impactDetail td:last-child{text-align:right}
 }
+
+.companion{margin-top:14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:10px;min-width:0}
+.companion h3{color:var(--teal);margin-bottom:5px}
+.companion p{font-size:13px}
+.channelLine{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,1.4fr) minmax(90px,1fr);align-items:center;gap:10px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.channelLine svg{display:block;color:#00796d;fill:currentColor;max-height:55px}
+.channelLine>div:last-child{text-align:right}
+.channelLine small{display:block}
+.companion>small{display:block;margin-top:12px}
+.companion table{font-size:13px}
+@media(max-width:600px){
+  .companion{padding:10px}
+  .channelLine{grid-template-columns:1fr 1fr;font-size:14px;gap:3px}
+  .channelLine>div:nth-child(2):not(:empty){grid-column:1/-1;grid-row:2}
+  .channelLine>div:nth-child(2):empty{display:none}
+  .channelLine svg{max-height:42px}
+  .channelLine small{font-size:12px}
+}

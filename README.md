@@ -9,6 +9,16 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7H • Live companion-channel investigation
+
+In [Live](http://127.0.0.1:8046/#live), select an incident and open **Inspect aligned readings**. Compare PM10 and NO₂ in µg/m³, temperature in °C and relative humidity in percent against PM2.5 at the same OpenAQ location. Each channel shows the number of usable readings, distinct values, range and a trace with its own scale. Missing points stay blank.
+
+For a repeat, the comparison covers quarter-hour ends within the incident and the available 24-hour window. Variation requires at least two usable values and at least two distinct values. For a delay, BlindSpot checks whether other channels reported after the last PM2.5 period end through the latest completed quarter. Without a last reading, it examines the rolling day. Evidence retained from a previous poll is dated separately. A changing companion channel can narrow an investigation. It cannot identify the physical cause of a repeated value or delayed publication.
+
+The existing poller first scans PM2.5. It selects locations with a detected repeat, a latest measurement at least three hours old or no usable measurements. Up to six locations rotate through a poll, with one request per unambiguous listed companion sensor, subject to retries and a time budget. Optional failures leave the PM2.5 audit intact. No extra requests are made by the browser. Raw responses and normalized readings stay in the private poll archive. Incident records retain the aligned evidence. Older records without a companion check display an availability message.
+
+The companion check rejects flagged measurements, mismatched units, conflicting duplicates, nonfinite values, invalid durations, off-grid times and future measurements. Negative temperatures are valid. Humidity must be between 0 and 100 percent, and pollutant values must be nonnegative. Temperature and humidity sensor listings may be absent or have no usable measurements.
+
 ## Phase 7G • Live coverage impact
 
 Open [Live](http://127.0.0.1:8046/#live) through the signed bridge. Compare the change across all reporting Delhi locations with the change across the same locations in both hours. The **coverage effect** is the first change minus the second, in µg/m³. Percentages use their own earlier means and are omitted for a zero baseline. The result describes the reporting sample. It cannot establish how pollution changed at unobserved locations.

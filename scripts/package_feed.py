@@ -8,7 +8,7 @@ def package():
     if dest.exists():
         rmtree(dest)
     for source in ("scripts/openaq.py", "scripts/live.py", "scripts/ingest.py",
-                   "scripts/cases.py", "blindspot/incidents.py", "blindspot/replay.py"):
+                   "scripts/cases.py", "scripts/companions.py", "blindspot/incidents.py", "blindspot/replay.py"):
         target = dest / source
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(source, target)

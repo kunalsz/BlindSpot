@@ -643,6 +643,45 @@ async function replayView(key="alipur"){
 const localTime=new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"});
 const ist=t=>t?localTime.format(new Date(t)):"—";
 const minutes=n=>n==null?"—":fmt(n,1)+" min";
+function channelPlot(channel){
+  if(!channel.count)return "";
+  const {series,minimum,maximum}=channel;
+  const x=i=>series.length===1?75:4+142*i/(series.length-1);
+  const y=v=>minimum===maximum?19:34-30*(v-minimum)/(maximum-minimum);
+  const dots=series.map((v,i)=>v==null?"":`<circle cx="${x(i)}" cy="${y(v)}" r="2"/>`).join("");
+  return `<svg viewBox="0 0 150 38" aria-hidden="true" width="100%">
+    <path d="${path(series,x,y)}" fill="none" stroke="currentColor" stroke-width="2"/>${dots}</svg>`;
+}
+
+function companionPanel(c){
+  const e=c.companions;
+  if(!e)return '<p class="muted">No companion evidence saved for this incident yet.</p>';
+  const {times,channels}=e;
+  const varied=channels.filter(ch=>ch.distinct>1).length;
+  const comparable=channels.filter(ch=>ch.count>=2).length;
+  const reporting=channels.filter(ch=>ch.count>0).length;
+  const repeat=c.kind==="repeat";
+  const finding=repeat?(comparable?`${varied} of ${comparable} comparable channels varied while PM2.5 repeated.`:
+    "Too few aligned readings to assess variation."):
+    `${reporting} of ${channels.length} channels reported during the PM2.5 gap.`;
+  const header=`<h3>Companion channels</h3><b>${finding}</b>
+    <p>${ist(times[0])} – ${ist(times.at(-1))} IST · ${times.length} quarter-hours · Same location</p>
+    ${e.cutoff!==c.last_seen?`<p class="amber">Using earlier evidence from ${ist(e.cutoff)} IST.</p>`:""}`;
+  return `<div class="companion">${header}
+    ${channels.map(ch=>`<div class="channelLine">
+      <div><b>${esc(ch.label)}</b><small>${ch.count?`${fmt(ch.minimum)}${ch.maximum===ch.minimum?"":` to ${fmt(ch.maximum)}`} ${esc(ch.units)}`:esc(ch.status)}</small></div>
+      <div>${channelPlot(ch)}</div>
+      <div><b>${ch.count}/${times.length}</b><small>${ch.count?`${ch.distinct} distinct`:"Unavailable"}</small></div>
+    </div>`).join("")}
+    <small>Each line has its own scale. Gaps indicate unavailable observations. These comparisons cannot establish the cause.</small>
+    <details><summary>Inspect aligned readings</summary><div class="scroll"><table>
+      <thead><tr><th>End · IST</th><th>PM2.5</th>${channels.map(ch=>`<th>${esc(ch.label)}<br>${esc(ch.units)}</th>`).join("")}</tr></thead>
+      <tbody>${times.map((t,i)=>`<tr><td>${ist(t)}</td><td>${repeat?fmt(c.pm25):"—"}</td>${channels.map(ch=>`<td>${fmt(ch.series[i])}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>
+    <small>PM2.5 in µg/m³ · Source poll ${ist(e.cutoff)} IST<br>${esc(e.archive)}</small>
+    </details></div>`;
+}
+
 function incidentCard(c,cutoff){
   const repeat=c.kind==="repeat", peak=c.peak;
   const note=repeat
@@ -654,6 +693,7 @@ function incidentCard(c,cutoff){
     ${c.status==="interrupted"?'<p>A gap broke the sequence. Recovery is unconfirmed.</p>':""}
     <small>First seen ${ist(c.first_seen)} · Last seen ${ist(c.last_seen)} · ${c.polls} ${c.polls===1?"check":"checks"}</small>
     ${c.status==="active"&&c.last_seen!==cutoff?'<p class="amber">Awaiting a fresh assessment.</p>':""}
+    ${companionPanel(c)}
     <details><summary>Evidence references</summary><small>${esc(c.pk)} / ${esc(c.id)}<br>First poll · ${esc(c.first_archive)}<br>Latest evidence · ${esc(c.archive)}</small></details></div>`;
 }
 

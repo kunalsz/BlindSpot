@@ -3,6 +3,7 @@ import json
 from decimal import Decimal
 
 from blindspot.incidents import advance, context
+from scripts.companions import summarize
 
 
 def publish_cases(client, table, report, archive):
@@ -22,6 +23,12 @@ def publish_cases(client, table, report, archive):
                 counts["skipped"] += 1
                 break
             state, changes = result
+            channels = report.get("companions", {}).get(str(sensor["location_id"]))
+            for case in changes:
+                prior = previous.get("cases", {}).get(case["id"], {}).get("companions")
+                evidence = summarize(case, channels, state["checked"], archive)
+                if evidence or prior:
+                    case["companions"] = evidence or prior
             put = dict(TableName=table, Item={**key, "checked": {"S": state["checked"]},
                        "body": {"S": json.dumps(state, allow_nan=False, separators=(",", ":"))}},
                        ConditionExpression="attribute_not_exists(pk)")

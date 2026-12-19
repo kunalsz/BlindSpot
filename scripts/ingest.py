@@ -2,10 +2,12 @@
 import gzip
 import json
 import os
+import time
 from datetime import datetime, timezone
 from decimal import Decimal
 
 from scripts.live import scan
+from scripts.companions import collect
 from scripts.cases import publish_cases
 from scripts.openaq import OpenAQ, stamp
 
@@ -17,6 +19,7 @@ class RecordingFeed(OpenAQ):
 
     def measurements(self, sensor, now):
         rows = super().measurements(sensor, now)
+        json.dumps(rows, allow_nan=False)
         self.raw[str(sensor)] = rows
         return rows
 
@@ -68,7 +71,14 @@ def ingest(api, table, s3, bucket, now, incidents=None):
                           ExpressionAttributeValues={":slot": stamp(slot)})
     except table.meta.client.exceptions.ConditionalCheckFailedException:
         return {"status": "duplicate", "slot": stamp(slot)}
+    deadline = time.monotonic() + 240
     report = scan(api, now)
+    try:
+        report["companions"] = collect(api, report, now, deadline)
+    except Exception as exc:
+        # A malformed optional response must not block the primary PM2.5 archive.
+        report["companions"] = {}
+        print(json.dumps({"companion_error": type(exc).__name__}))
     key = f"delhi/{slot:%Y/%m/%d/%H%M}.json.gz"
     payload = json.dumps({"report": report, "raw": api.raw}, allow_nan=False,
                          separators=(",", ":")).encode()
@@ -82,6 +92,10 @@ def ingest(api, table, s3, bucket, now, incidents=None):
                    errors=sum(s["status"].endswith("_error") for s in sensors),
                    missing_focus=report["missing_focus"],
                    median_age_minutes=report["median_age_minutes"])
+    summary["companion_sites"] = len(report["companions"])
+    summary["companion_failures"] = sum(
+        item["status"] in ("access limited", "deferred", "fetch error")
+        for group in report["companions"].values() for item in group)
     if incidents:
         summary["incidents"] = publish_cases(*incidents, report, key)
     print(json.dumps(summary))
