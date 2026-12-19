@@ -27,18 +27,6 @@ SELECT site, city, season, h, count(pm) n,avg(pm) available_pm,
        CASE WHEN n>=3 THEN round(avg(pm),6) END relaxed_pm
 FROM readings GROUP BY site,city,season,h;
 
--- Subtract row offsets to identify consecutive labels, even when rows are absent.
-CREATE TEMP TABLE episodes AS
-WITH tagged AS (
- SELECT *, t - row_number() OVER (PARTITION BY site,season,pm ORDER BY t)
-                    * INTERVAL '15 minutes' AS segment
- FROM readings WHERE pm IS NOT NULL AND season <> 'baseline'
-)
-SELECT city,site,label,season,pm,min(t) first_label,max(t) last_label,count(*) AS n_quarters,
-       count(DISTINCT pm10) pm10_values, count(DISTINCT no2) no2_values,
-       count(DISTINCT temperature) temperature_values, count(DISTINCT humidity) humidity_values
-FROM tagged GROUP BY city,site,label,season,pm,segment HAVING count(*)>=12;
-
 -- Edges are learned only from February and March, never from test periods.
 CREATE TEMP TABLE pairs AS
 SELECT a.city,a.season,a.h,a.site s1,b.site s2,a.strict_pm x,b.strict_pm y,
@@ -66,7 +54,7 @@ WITH grid AS (
  CROSS JOIN LATERAL generate_series(start_h,start_h+INTERVAL '1463 hours',INTERVAL '1 hour') g(h)
 ), proxy AS (
  SELECT grid.*,coalesce(n,0) populated,
-    median(available_pm) OVER peers AS peer_pm, count(available_pm) OVER peers AS peer_n
+    median(relaxed_pm) OVER peers AS peer_pm, count(relaxed_pm) OVER peers AS peer_n
  FROM grid LEFT JOIN hourly USING(site,city,season,h)
  WINDOW peers AS (PARTITION BY city,h ROWS BETWEEN UNBOUNDED PRECEDING
                    AND UNBOUNDED FOLLOWING EXCLUDE CURRENT ROW)

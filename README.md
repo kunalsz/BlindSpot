@@ -2,6 +2,10 @@
 
 **What does a completeness check miss?** At Alipur in Delhi, 164 consecutive quarter-hour records show 161 µg/m³ of PM2.5. Four other channels kept changing. BlindSpot helps an analyst inspect that episode, compare historical peers and measure the effect of excluding the station. The original observations remain intact.
 
+## Phase 3 • Historical validation
+
+After fetching the pinned archive, run `.venv/bin/python -m evaluation.scan` and open `reports/replay.html` locally. See [validation results](reports/README.md) for controlled injections, missingness sensitivity, graph robustness and turnover scans. Run the Phase 2 command below to refresh the episode evidence and missingness summary after the peer rule change.
+
 ## Phase 2 • Reproduce the evidence
 
 Run from the repository root after the [archive setup](#phase-0--19-december-2026). The six-city comparison reads the pinned source directly because the Phase 1 panel contains only Delhi winter PM2.5.

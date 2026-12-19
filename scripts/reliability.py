@@ -119,6 +119,7 @@ def episodes(db, panels):
 
 def generate(db):
     db.execute(Path("sql/reliability.sql").read_text())
+    db.execute(Path("sql/episodes.sql").read_text())
     panels = defaultdict(lambda: defaultdict(lambda: ({}, {})))
     for city, season, h, site, strict, relaxed in db.execute("""
         SELECT city,season,h,site,strict_pm,relaxed_pm FROM hourly

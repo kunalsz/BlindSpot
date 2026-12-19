@@ -11,3 +11,5 @@ node_modules/
 dist/
 PLAN.md
 direction.md
+/reports/examples.json
+/reports/replay.html

@@ -1,0 +1,1548 @@
+{
+  "sha256": "b59ef7eea21e6a0660de714931dd2e203a106e811e39ecb9915c090f87457bae",
+  "timezone": "Asia/Kolkata",
+  "units": "\u00b5g/m\u00b3",
+  "scans": [
+    {
+      "city": "Bengaluru",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 45,
+      "supported": 1418,
+      "with_turnover": 854,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.3655451388888924,
+      "p95_abs": 5.682069940476189
+    },
+    {
+      "city": "Bengaluru",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 102,
+      "supported": 1338,
+      "with_turnover": 1179,
+      "reversals": 1,
+      "reversal_rate": 0.0007473841554559044,
+      "among_turnover": 0.0008481764206955047,
+      "median_abs": 1.2677604166666665,
+      "p95_abs": 6.608617559523809
+    },
+    {
+      "city": "Bengaluru",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 17,
+      "supported": 1446,
+      "with_turnover": 758,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.11003472222222221,
+      "p95_abs": 4.599573412698412
+    },
+    {
+      "city": "Bengaluru",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 41,
+      "supported": 1399,
+      "with_turnover": 1189,
+      "reversals": 1,
+      "reversal_rate": 0.0007147962830593281,
+      "among_turnover": 0.0008410428931875525,
+      "median_abs": 1.0858928571428592,
+      "p95_abs": 6.029629464285714
+    },
+    {
+      "city": "Bengaluru",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 3,
+      "supported": 1460,
+      "with_turnover": 758,
+      "reversals": 3,
+      "reversal_rate": 0.002054794520547945,
+      "among_turnover": 0.00395778364116095,
+      "median_abs": 0.15561111111110648,
+      "p95_abs": 6.1735759920634985
+    },
+    {
+      "city": "Bengaluru",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 5,
+      "supported": 1435,
+      "with_turnover": 1223,
+      "reversals": 5,
+      "reversal_rate": 0.003484320557491289,
+      "among_turnover": 0.004088307440719542,
+      "median_abs": 1.2323333333333366,
+      "p95_abs": 7.756708333333339
+    },
+    {
+      "city": "Bengaluru",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 405,
+      "reversals": 3,
+      "reversal_rate": 0.002050580997949419,
+      "among_turnover": 0.007407407407407408,
+      "median_abs": 0.0,
+      "p95_abs": 5.267556974444449
+    },
+    {
+      "city": "Bengaluru",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1440,
+      "with_turnover": 1068,
+      "reversals": 5,
+      "reversal_rate": 0.003472222222222222,
+      "among_turnover": 0.0046816479400749065,
+      "median_abs": 0.8029861111111138,
+      "p95_abs": 6.824236124305547
+    },
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 4,
+      "supported": 1459,
+      "with_turnover": 1252,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.5195411255411244,
+      "p95_abs": 3.5577472498090037
+    },
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 15,
+      "supported": 1425,
+      "with_turnover": 1410,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.9260986880848066,
+      "p95_abs": 3.846619476823014
+    },
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 999,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.278746880630635,
+      "p95_abs": 2.4339876773696436
+    },
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 9,
+      "supported": 1431,
+      "with_turnover": 1379,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.6614835242215946,
+      "p95_abs": 3.0576829961988428
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 4,
+      "supported": 1459,
+      "with_turnover": 1167,
+      "reversals": 10,
+      "reversal_rate": 0.006854009595613434,
+      "among_turnover": 0.00856898029134533,
+      "median_abs": 1.2727368816844944,
+      "p95_abs": 10.320276270772217
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 3,
+      "supported": 1437,
+      "with_turnover": 1375,
+      "reversals": 2,
+      "reversal_rate": 0.0013917884481558804,
+      "among_turnover": 0.0014545454545454545,
+      "median_abs": 1.9610416666666879,
+      "p95_abs": 8.997000071235373
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 913,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.4934428311688066,
+      "p95_abs": 5.794492153863257
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1440,
+      "with_turnover": 1265,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.2826154226118973,
+      "p95_abs": 7.0453967371190105
+    },
+    {
+      "city": "Hyderabad",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 4,
+      "supported": 1459,
+      "with_turnover": 993,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.5024519230769258,
+      "p95_abs": 3.6928070436507947
+    },
+    {
+      "city": "Hyderabad",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 172,
+      "supported": 1268,
+      "with_turnover": 1252,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.5225208818958826,
+      "p95_abs": 5.8478020833333355
+    },
+    {
+      "city": "Hyderabad",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 760,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.06905448717948559,
+      "p95_abs": 3.495621212121214
+    },
+    {
+      "city": "Hyderabad",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 64,
+      "supported": 1376,
+      "with_turnover": 1310,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.29301925611888,
+      "p95_abs": 5.7948709027146466
+    },
+    {
+      "city": "Hyderabad",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 2,
+      "supported": 1461,
+      "with_turnover": 1005,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.921875,
+      "p95_abs": 5.1128750000000025
+    },
+    {
+      "city": "Hyderabad",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 22,
+      "supported": 1418,
+      "with_turnover": 1348,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.8473660714285636,
+      "p95_abs": 7.136403936688316
+    },
+    {
+      "city": "Hyderabad",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 625,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 3.5590340909090945
+    },
+    {
+      "city": "Hyderabad",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 1,
+      "supported": 1439,
+      "with_turnover": 1299,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.4902954545454534,
+      "p95_abs": 5.96362335636364
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 61,
+      "pairs_with_empty": 122,
+      "unsupported": 219,
+      "supported": 1244,
+      "with_turnover": 196,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 1.8885803571428568
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 61,
+      "pairs_with_empty": 60,
+      "unsupported": 217,
+      "supported": 1223,
+      "with_turnover": 389,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 2.5718416666666672
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 81,
+      "supported": 1382,
+      "with_turnover": 105,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 1.1443208333333315
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 127,
+      "supported": 1313,
+      "with_turnover": 303,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 2.4624523809523837
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 61,
+      "pairs_with_empty": 122,
+      "unsupported": 159,
+      "supported": 1304,
+      "with_turnover": 322,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 5.499601785714287
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 61,
+      "pairs_with_empty": 60,
+      "unsupported": 144,
+      "supported": 1296,
+      "with_turnover": 606,
+      "reversals": 5,
+      "reversal_rate": 0.0038580246913580245,
+      "among_turnover": 0.00825082508250825,
+      "median_abs": 0.0,
+      "p95_abs": 7.765104166666663
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 14,
+      "supported": 1449,
+      "with_turnover": 193,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.0,
+      "p95_abs": 4.301059523809525
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 40,
+      "supported": 1400,
+      "with_turnover": 526,
+      "reversals": 2,
+      "reversal_rate": 0.0014285714285714286,
+      "among_turnover": 0.0038022813688212928,
+      "median_abs": 0.0,
+      "p95_abs": 6.545934523809524
+    },
+    {
+      "city": "Lucknow",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 349,
+      "supported": 1114,
+      "with_turnover": 240,
+      "reversals": 1,
+      "reversal_rate": 0.0008976660682226212,
+      "among_turnover": 0.004166666666666667,
+      "median_abs": 0.0,
+      "p95_abs": 3.642500000000001
+    },
+    {
+      "city": "Lucknow",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 404,
+      "supported": 1036,
+      "with_turnover": 474,
+      "reversals": 2,
+      "reversal_rate": 0.0019305019305019305,
+      "among_turnover": 0.004219409282700422,
+      "median_abs": 0.0,
+      "p95_abs": 7.099479166666663
+    },
+    {
+      "city": "Lucknow",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 194,
+      "supported": 1269,
+      "with_turnover": 236,
+      "reversals": 1,
+      "reversal_rate": 0.0007880220646178094,
+      "among_turnover": 0.00423728813559322,
+      "median_abs": 0.0,
+      "p95_abs": 3.6759333333333304
+    },
+    {
+      "city": "Lucknow",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 277,
+      "supported": 1163,
+      "with_turnover": 475,
+      "reversals": 2,
+      "reversal_rate": 0.0017196904557179708,
+      "among_turnover": 0.004210526315789474,
+      "median_abs": 0.0,
+      "p95_abs": 7.079733333333328
+    },
+    {
+      "city": "Lucknow",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 340,
+      "supported": 1123,
+      "with_turnover": 304,
+      "reversals": 6,
+      "reversal_rate": 0.005342831700801425,
+      "among_turnover": 0.019736842105263157,
+      "median_abs": 0.0,
+      "p95_abs": 8.751474999999992
+    },
+    {
+      "city": "Lucknow",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 372,
+      "supported": 1068,
+      "with_turnover": 490,
+      "reversals": 2,
+      "reversal_rate": 0.0018726591760299626,
+      "among_turnover": 0.004081632653061225,
+      "median_abs": 0.0,
+      "p95_abs": 11.173020833333338
+    },
+    {
+      "city": "Lucknow",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 105,
+      "supported": 1358,
+      "with_turnover": 317,
+      "reversals": 5,
+      "reversal_rate": 0.003681885125184094,
+      "among_turnover": 0.015772870662460567,
+      "median_abs": 0.0,
+      "p95_abs": 8.972808334999998
+    },
+    {
+      "city": "Lucknow",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 159,
+      "supported": 1281,
+      "with_turnover": 481,
+      "reversals": 3,
+      "reversal_rate": 0.00234192037470726,
+      "among_turnover": 0.006237006237006237,
+      "median_abs": 0.0,
+      "p95_abs": 10.311166666666665
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 1169,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.3694144736842109,
+      "p95_abs": 1.8170849528189192
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1440,
+      "with_turnover": 1433,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.8539955932225656,
+      "p95_abs": 2.933974757205511
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 918,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.22473320158102084,
+      "p95_abs": 1.7303513771643741
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1440,
+      "with_turnover": 1431,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.7812999482401644,
+      "p95_abs": 2.6855012695777587
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 1266,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.8007434782608698,
+      "p95_abs": 3.7631020821569616
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "policy": "strict",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 2,
+      "supported": 1438,
+      "with_turnover": 1430,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.5970068111455156,
+      "p95_abs": 5.959680299026544
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 1,
+      "possible": 1463,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1463,
+      "with_turnover": 1081,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 0.7393124791666636,
+      "p95_abs": 3.6617095582125745
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "policy": "min3",
+      "lag_hours": 24,
+      "possible": 1440,
+      "empty_hours": 0,
+      "pairs_with_empty": 0,
+      "unsupported": 0,
+      "supported": 1440,
+      "with_turnover": 1410,
+      "reversals": 0,
+      "reversal_rate": 0.0,
+      "among_turnover": 0.0,
+      "median_abs": 1.4503485449369542,
+      "p95_abs": 5.489203547719513
+    }
+  ],
+  "missingness": {
+    "equal_strata_pp": 1.558077620801432,
+    "strata_count": 936,
+    "regression_pp": 1.7018634513613615,
+    "omit_target_fixed_split": [
+      {
+        "omitted": "site_5395",
+        "gap_pp": 1.1940776249841933
+      },
+      {
+        "omitted": "site_1428",
+        "gap_pp": 1.2982147693968775
+      },
+      {
+        "omitted": "site_104",
+        "gap_pp": 1.3130302132687799
+      },
+      {
+        "omitted": "site_1560",
+        "gap_pp": 1.327144172242396
+      },
+      {
+        "omitted": "site_118",
+        "gap_pp": 1.3967284183650843
+      },
+      {
+        "omitted": "site_1563",
+        "gap_pp": 1.4193417005914553
+      },
+      {
+        "omitted": "site_115",
+        "gap_pp": 1.4201870234430025
+      },
+      {
+        "omitted": "site_1424",
+        "gap_pp": 1.426481596492363
+      },
+      {
+        "omitted": "site_114",
+        "gap_pp": 1.4306276972808387
+      },
+      {
+        "omitted": "site_119",
+        "gap_pp": 1.4404681607809344
+      },
+      {
+        "omitted": "site_1423",
+        "gap_pp": 1.455232196648125
+      },
+      {
+        "omitted": "site_107",
+        "gap_pp": 1.4597679157262196
+      },
+      {
+        "omitted": "site_1561",
+        "gap_pp": 1.4655496929596152
+      },
+      {
+        "omitted": "site_1420",
+        "gap_pp": 1.4706302251823544
+      },
+      {
+        "omitted": "site_5393",
+        "gap_pp": 1.4865844738235396
+      },
+      {
+        "omitted": "site_1562",
+        "gap_pp": 1.491362086242301
+      },
+      {
+        "omitted": "site_113",
+        "gap_pp": 1.4923103391392614
+      },
+      {
+        "omitted": "site_1435",
+        "gap_pp": 1.5062282594607614
+      },
+      {
+        "omitted": "site_1431",
+        "gap_pp": 1.522511682918811
+      },
+      {
+        "omitted": "site_1434",
+        "gap_pp": 1.5238343434170405
+      },
+      {
+        "omitted": "site_1429",
+        "gap_pp": 1.5242676932727637
+      },
+      {
+        "omitted": "site_1430",
+        "gap_pp": 1.5254306209838049
+      },
+      {
+        "omitted": "site_301",
+        "gap_pp": 1.5402104603685904
+      },
+      {
+        "omitted": "site_1426",
+        "gap_pp": 1.5404456026185827
+      },
+      {
+        "omitted": "site_105",
+        "gap_pp": 1.5453202452491483
+      },
+      {
+        "omitted": "site_103",
+        "gap_pp": 1.545994422852722
+      },
+      {
+        "omitted": "site_1422",
+        "gap_pp": 1.5469010084770414
+      },
+      {
+        "omitted": "site_108",
+        "gap_pp": 1.5516457844107956
+      },
+      {
+        "omitted": "site_106",
+        "gap_pp": 1.5533305340569985
+      },
+      {
+        "omitted": "site_1421",
+        "gap_pp": 1.5618623576650128
+      },
+      {
+        "omitted": "site_117",
+        "gap_pp": 1.5620821263733848
+      },
+      {
+        "omitted": "site_124",
+        "gap_pp": 1.5688001423601179
+      },
+      {
+        "omitted": "site_1427",
+        "gap_pp": 1.5702724091752476
+      },
+      {
+        "omitted": "site_125",
+        "gap_pp": 1.5834825442854834
+      },
+      {
+        "omitted": "site_1425",
+        "gap_pp": 1.5956318947858348
+      },
+      {
+        "omitted": "site_1432",
+        "gap_pp": 1.603110488815732
+      },
+      {
+        "omitted": "site_109",
+        "gap_pp": 1.6049904300460263
+      },
+      {
+        "omitted": "site_5024",
+        "gap_pp": 1.6138463908152705
+      },
+      {
+        "omitted": "site_122",
+        "gap_pp": 1.6348489325002973
+      }
+    ],
+    "peer_policy": [
+      {
+        "min_quarters": 1,
+        "season": "summer",
+        "cutoff": 87.51249999999999,
+        "high_group": false,
+        "site_hours": 45672,
+        "missing_pct": 7.211748992818357
+      },
+      {
+        "min_quarters": 1,
+        "season": "summer",
+        "cutoff": 87.51249999999999,
+        "high_group": true,
+        "site_hours": 11424,
+        "missing_pct": 5.536589635854342
+      },
+      {
+        "min_quarters": 1,
+        "season": "winter",
+        "cutoff": 282.625,
+        "high_group": false,
+        "site_hours": 45673,
+        "missing_pct": 4.456681190199899
+      },
+      {
+        "min_quarters": 1,
+        "season": "winter",
+        "cutoff": 282.625,
+        "high_group": true,
+        "site_hours": 11423,
+        "missing_pct": 6.0360675829466865
+      },
+      {
+        "min_quarters": 3,
+        "season": "summer",
+        "cutoff": 87.5,
+        "high_group": false,
+        "site_hours": 45610,
+        "missing_pct": 7.209493532120149
+      },
+      {
+        "min_quarters": 3,
+        "season": "summer",
+        "cutoff": 87.5,
+        "high_group": true,
+        "site_hours": 11486,
+        "missing_pct": 5.554588194323524
+      },
+      {
+        "min_quarters": 3,
+        "season": "winter",
+        "cutoff": 282.5666665,
+        "high_group": false,
+        "site_hours": 45674,
+        "missing_pct": 4.473551692428953
+      },
+      {
+        "min_quarters": 3,
+        "season": "winter",
+        "cutoff": 282.5666665,
+        "high_group": true,
+        "site_hours": 11422,
+        "missing_pct": 5.9687445281036595
+      },
+      {
+        "min_quarters": 4,
+        "season": "summer",
+        "cutoff": 86.75,
+        "high_group": false,
+        "site_hours": 45667,
+        "missing_pct": 7.21089627083014
+      },
+      {
+        "min_quarters": 4,
+        "season": "summer",
+        "cutoff": 86.75,
+        "high_group": true,
+        "site_hours": 11429,
+        "missing_pct": 5.540729722635401
+      },
+      {
+        "min_quarters": 4,
+        "season": "winter",
+        "cutoff": 280.1875,
+        "high_group": false,
+        "site_hours": 45676,
+        "missing_pct": 4.482113144758736
+      },
+      {
+        "min_quarters": 4,
+        "season": "winter",
+        "cutoff": 280.1875,
+        "high_group": true,
+        "site_hours": 11420,
+        "missing_pct": 5.934763572679509
+      }
+    ],
+    "strata": [
+      {
+        "city": "Bengaluru",
+        "season": "summer",
+        "threshold": 27.3175,
+        "high": false,
+        "hours": 12879,
+        "fraction_missing": 0.25042705178973523,
+        "incomplete": 0.30025623107384114,
+        "empty_hours": 0.19621088593834926
+      },
+      {
+        "city": "Bengaluru",
+        "season": "summer",
+        "threshold": 27.3175,
+        "high": true,
+        "hours": 3222,
+        "fraction_missing": 0.21842023587833645,
+        "incomplete": 0.26132836747361887,
+        "empty_hours": 0.1734947237740534
+      },
+      {
+        "city": "Bengaluru",
+        "season": "winter",
+        "threshold": 50.32875,
+        "high": false,
+        "hours": 12881,
+        "fraction_missing": 0.18940687834795436,
+        "incomplete": 0.22630230572160548,
+        "empty_hours": 0.16442822762207904
+      },
+      {
+        "city": "Bengaluru",
+        "season": "winter",
+        "threshold": 50.32875,
+        "high": true,
+        "hours": 3223,
+        "fraction_missing": 0.17305305615885822,
+        "incomplete": 0.20043437790878063,
+        "empty_hours": 0.1563760471610301
+      },
+      {
+        "city": "Delhi",
+        "season": "summer",
+        "threshold": 87.5,
+        "high": false,
+        "hours": 45610,
+        "fraction_missing": 0.0720949353212015,
+        "incomplete": 0.13087042315281736,
+        "empty_hours": 0.04051743038807279
+      },
+      {
+        "city": "Delhi",
+        "season": "summer",
+        "threshold": 87.5,
+        "high": true,
+        "hours": 11486,
+        "fraction_missing": 0.055545881943235245,
+        "incomplete": 0.10699982587497824,
+        "empty_hours": 0.031516628939578614
+      },
+      {
+        "city": "Delhi",
+        "season": "winter",
+        "threshold": 282.5666665,
+        "high": false,
+        "hours": 45674,
+        "fraction_missing": 0.04473551692428953,
+        "incomplete": 0.10942768314577221,
+        "empty_hours": 0.01442833997460262
+      },
+      {
+        "city": "Delhi",
+        "season": "winter",
+        "threshold": 282.5666665,
+        "high": true,
+        "hours": 11422,
+        "fraction_missing": 0.059687445281036595,
+        "incomplete": 0.1267728944142882,
+        "empty_hours": 0.025126947995097182
+      },
+      {
+        "city": "Hyderabad",
+        "season": "summer",
+        "threshold": 34.326667,
+        "high": false,
+        "hours": 15223,
+        "fraction_missing": 0.1814359850226631,
+        "incomplete": 0.23365959403534126,
+        "empty_hours": 0.1443210930828352
+      },
+      {
+        "city": "Hyderabad",
+        "season": "summer",
+        "threshold": 34.326667,
+        "high": true,
+        "hours": 3809,
+        "fraction_missing": 0.17366762929902863,
+        "incomplete": 0.22000525072197427,
+        "empty_hours": 0.14491992648989235
+      },
+      {
+        "city": "Hyderabad",
+        "season": "winter",
+        "threshold": 42.51625,
+        "high": false,
+        "hours": 15224,
+        "fraction_missing": 0.16303205465055176,
+        "incomplete": 0.21452968996321597,
+        "empty_hours": 0.1315028901734104
+      },
+      {
+        "city": "Hyderabad",
+        "season": "winter",
+        "threshold": 42.51625,
+        "high": true,
+        "hours": 3808,
+        "fraction_missing": 0.13018644957983194,
+        "incomplete": 0.15887605042016806,
+        "empty_hours": 0.11292016806722689
+      },
+      {
+        "city": "Kolkata",
+        "season": "summer",
+        "threshold": 33.745000000000005,
+        "high": false,
+        "hours": 8179,
+        "fraction_missing": 0.1314952928230835,
+        "incomplete": 0.1714145983616579,
+        "empty_hours": 0.11346130333781636
+      },
+      {
+        "city": "Kolkata",
+        "season": "summer",
+        "threshold": 33.745000000000005,
+        "high": true,
+        "hours": 2051,
+        "fraction_missing": 0.10775231594344223,
+        "incomplete": 0.15065821550463188,
+        "empty_hours": 0.08678693320331546
+      },
+      {
+        "city": "Kolkata",
+        "season": "winter",
+        "threshold": 108.24,
+        "high": false,
+        "hours": 8194,
+        "fraction_missing": 0.051470588235294115,
+        "incomplete": 0.09165242860629728,
+        "empty_hours": 0.029167683670978765
+      },
+      {
+        "city": "Kolkata",
+        "season": "winter",
+        "threshold": 108.24,
+        "high": true,
+        "hours": 2051,
+        "fraction_missing": 0.05107264748902974,
+        "incomplete": 0.13603120429058996,
+        "empty_hours": 0.019502681618722574
+      },
+      {
+        "city": "Lucknow",
+        "season": "summer",
+        "threshold": 76.6025,
+        "high": false,
+        "hours": 8144,
+        "fraction_missing": 0.20518172888015718,
+        "incomplete": 0.24214145383104127,
+        "empty_hours": 0.17779960707269155
+      },
+      {
+        "city": "Lucknow",
+        "season": "summer",
+        "threshold": 76.6025,
+        "high": true,
+        "hours": 2051,
+        "fraction_missing": 0.19965870307167236,
+        "incomplete": 0.23256947830326669,
+        "empty_hours": 0.17844953681131157
+      },
+      {
+        "city": "Lucknow",
+        "season": "winter",
+        "threshold": 97.5583335,
+        "high": false,
+        "hours": 8183,
+        "fraction_missing": 0.19213613589148235,
+        "incomplete": 0.2323108884272272,
+        "empty_hours": 0.16705364780642795
+      },
+      {
+        "city": "Lucknow",
+        "season": "winter",
+        "threshold": 97.5583335,
+        "high": true,
+        "hours": 2047,
+        "fraction_missing": 0.1787982413287738,
+        "incomplete": 0.22667318026380068,
+        "empty_hours": 0.1529066927210552
+      },
+      {
+        "city": "Mumbai",
+        "season": "summer",
+        "threshold": 26.81,
+        "high": false,
+        "hours": 35131,
+        "fraction_missing": 0.25332327573937546,
+        "incomplete": 0.28140388830377727,
+        "empty_hours": 0.23341208619168255
+      },
+      {
+        "city": "Mumbai",
+        "season": "summer",
+        "threshold": 26.81,
+        "high": true,
+        "hours": 8789,
+        "fraction_missing": 0.2088405961997952,
+        "incomplete": 0.241893275685516,
+        "empty_hours": 0.18523153942428036
+      },
+      {
+        "city": "Mumbai",
+        "season": "winter",
+        "threshold": 66.435,
+        "high": false,
+        "hours": 35134,
+        "fraction_missing": 0.27383730858996985,
+        "incomplete": 0.31300165082256504,
+        "empty_hours": 0.2440371150452553
+      },
+      {
+        "city": "Mumbai",
+        "season": "winter",
+        "threshold": 66.435,
+        "high": true,
+        "hours": 8786,
+        "fraction_missing": 0.2571420441611655,
+        "incomplete": 0.30093330298201687,
+        "empty_hours": 0.22239927156840428
+      }
+    ],
+    "delhi_winter_blocks": {
+      "3": {
+        "interval_pp": [
+          0.6294856501265799,
+          2.225244139320004
+        ],
+        "usable_draws": 3000
+      },
+      "7": {
+        "interval_pp": [
+          0.555007277434492,
+          2.2973034390872753
+        ],
+        "usable_draws": 3000
+      }
+    }
+  },
+  "graph": [
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "min_support": 700,
+      "edges": 227,
+      "pair_hours": 289785,
+      "exceedances": 5755
+    },
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "min_support": 1000,
+      "edges": 216,
+      "pair_hours": 276911,
+      "exceedances": 5522
+    },
+    {
+      "city": "Delhi",
+      "season": "summer",
+      "min_support": 1200,
+      "edges": 193,
+      "pair_hours": 250445,
+      "exceedances": 4934
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "min_support": 700,
+      "edges": 227,
+      "pair_hours": 310062,
+      "exceedances": 5075
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "min_support": 1000,
+      "edges": 216,
+      "pair_hours": 295359,
+      "exceedances": 4466
+    },
+    {
+      "city": "Delhi",
+      "season": "winter",
+      "min_support": 1200,
+      "edges": 193,
+      "pair_hours": 264455,
+      "exceedances": 3451
+    },
+    {
+      "city": "Hyderabad",
+      "season": "summer",
+      "min_support": 700,
+      "edges": 4,
+      "pair_hours": 3591,
+      "exceedances": 254
+    },
+    {
+      "city": "Hyderabad",
+      "season": "winter",
+      "min_support": 700,
+      "edges": 4,
+      "pair_hours": 2424,
+      "exceedances": 531
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "min_support": 700,
+      "edges": 6,
+      "pair_hours": 5330,
+      "exceedances": 400
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "min_support": 1000,
+      "edges": 6,
+      "pair_hours": 5330,
+      "exceedances": 400
+    },
+    {
+      "city": "Kolkata",
+      "season": "summer",
+      "min_support": 1200,
+      "edges": 6,
+      "pair_hours": 5330,
+      "exceedances": 400
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "min_support": 700,
+      "edges": 6,
+      "pair_hours": 7375,
+      "exceedances": 233
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "min_support": 1000,
+      "edges": 6,
+      "pair_hours": 7375,
+      "exceedances": 233
+    },
+    {
+      "city": "Kolkata",
+      "season": "winter",
+      "min_support": 1200,
+      "edges": 6,
+      "pair_hours": 7375,
+      "exceedances": 233
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "min_support": 700,
+      "edges": 8,
+      "pair_hours": 6997,
+      "exceedances": 568
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "min_support": 1000,
+      "edges": 5,
+      "pair_hours": 4221,
+      "exceedances": 528
+    },
+    {
+      "city": "Mumbai",
+      "season": "summer",
+      "min_support": 1200,
+      "edges": 1,
+      "pair_hours": 654,
+      "exceedances": 45
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "min_support": 700,
+      "edges": 8,
+      "pair_hours": 6907,
+      "exceedances": 996
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "min_support": 1000,
+      "edges": 5,
+      "pair_hours": 4371,
+      "exceedances": 995
+    },
+    {
+      "city": "Mumbai",
+      "season": "winter",
+      "min_support": 1200,
+      "edges": 1,
+      "pair_hours": 757,
+      "exceedances": 93
+    }
+  ],
+  "detector": [
+    {
+      "labels": 0,
+      "trials": 100,
+      "flagged": 0,
+      "exact_boundaries": 0,
+      "earliest_eligible_minutes": null
+    },
+    {
+      "labels": 8,
+      "trials": 50,
+      "flagged": 0,
+      "exact_boundaries": 0,
+      "earliest_eligible_minutes": null
+    },
+    {
+      "labels": 11,
+      "trials": 50,
+      "flagged": 0,
+      "exact_boundaries": 0,
+      "earliest_eligible_minutes": null
+    },
+    {
+      "labels": 12,
+      "trials": 50,
+      "flagged": 50,
+      "exact_boundaries": 50,
+      "earliest_eligible_minutes": 165
+    },
+    {
+      "labels": 16,
+      "trials": 50,
+      "flagged": 50,
+      "exact_boundaries": 50,
+      "earliest_eligible_minutes": 165
+    },
+    {
+      "labels": 24,
+      "trials": 50,
+      "flagged": 50,
+      "exact_boundaries": 50,
+      "earliest_eligible_minutes": 165
+    }
+  ]
+}
