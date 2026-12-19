@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "units": "µg/m³",
+  "before": {"A": 320, "B": 480, "C": 750, "D": 890, "E": 410},
+  "after": {"A": 350, "B": 510, "C": null, "D": null, "E": 450},
+  "expected_rounded": {
+    "observed": -133.33, "matched": 33.33, "exit": -166.67,
+    "entry": 0.0, "overlap": 0.6, "limited_overlap": true
+  }
+}
