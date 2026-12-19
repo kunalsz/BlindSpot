@@ -11,7 +11,7 @@ from statistics import median
 from tempfile import NamedTemporaryFile
 
 from blindspot.replay import snapshots
-from scripts.openaq import FeedError, OpenAQ, is_pm, stamp, utc
+from scripts.openaq import AccessError, FeedError, OpenAQ, is_pm, stamp, utc
 
 FOCUS = {6932, 10831}
 SLOT = timedelta(minutes=15)
@@ -125,7 +125,7 @@ def main():
     previous = json.loads(dest.read_text()) if dest.exists() else None
     try:
         report = scan(OpenAQ(key.strip()), datetime.now(timezone.utc).replace(microsecond=0), args.focus, previous)
-    except FeedError as exc:
+    except (AccessError, FeedError) as exc:
         raise SystemExit(str(exc)) from None
     dest.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(mode="w", dir=dest.parent, delete=False) as f:

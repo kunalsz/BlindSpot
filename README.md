@@ -9,6 +9,23 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7D • Scheduled Delhi ingestion
+
+The separate `blindspot-feed` SAM stack in Mumbai polls every 15 minutes when enabled. It has no API or public dashboard route. The private dashboard continues to serve the historical archive. Polling, storage, logs, alarms and the secret can incur charges even when no one opens the site.
+
+**Setup and controls.** Use the existing SAM environment, AWS profile `blindspot` and a working OpenAQ key. The helper creates or replaces the plain-string secret `blindspot/openaq` directly in Mumbai Secrets Manager through a hidden terminal prompt. Run it only on initial setup or key rotation. The next poll reloads the secret.
+
+```sh
+.sam-env/bin/python -m scripts.set_feed_key
+bash feed.sh DISABLED
+```
+
+Before enabling a new installation, invoke the function named in the stack's Function output with an empty JSON object and verify its log summary, S3 object and station records. Use `bash feed.sh ENABLED` to start or update polling. Use `bash feed.sh DISABLED` to pause future runs. Both commands deploy the current feed code. A running invocation can finish after a pause. Pausing preserves data and does not remove ongoing storage or secret costs.
+
+**Data contract.** The private encrypted bucket stores gzip JSON objects under `delhi/YYYY/MM/DD/HHMM.json.gz` by UTC quarter-hour. Each contains the original measurement rows per sensor and the normalized Phase 7C report. Polls intentionally overlap for late observations. Deduplicate across snapshots by sensor ID and measurement end, retaining revisions. The lifecycle expires objects after 90 days. CloudFormation retains the bucket when deleting the stack. The independently managed secret also remains. The on-demand DynamoDB table holds one `sensor#ID` row per observed PM2.5 sensor. Compare `checked` and `latest_check` with `last_end` and `last_reading` before using a value. A failed check or an older backfill preserves the last good reading. A sensor missing from discovery keeps its previous check time.
+
+**Failures.** A conditional DynamoDB claim on the `poll` row admits one attempt per UTC quarter-hour. The client paces requests, retries transient errors and stops on authentication or rate-limit failures. The archive write precedes station updates. Partial sensor failures are recorded and raise an invocation error. A failed poll keeps its slot claim. The next scheduled poll queries the overlapping window again. CloudWatch retains logs for seven days. Check the FeedErrors alarm and, while enabled, MissingPoll for two consecutive empty 15-minute invocation periods. Alarms have no notification subscribers.
+
 ## Phase 7C • Check the Delhi PM2.5 feed
 
 Run either command from the repository root with Python 3.11+. Enter your [OpenAQ key](https://docs.openaq.org/using-the-api/api-key) at the hidden prompt or supply it through the process environment as `OPENAQ_API_KEY`. Keep the key out of shell arguments and Git.
@@ -18,7 +35,7 @@ Run either command from the repository root with Python 3.11+. Enter your [OpenA
 .venv/bin/python -m scripts.live
 ```
 
-The first command checks Alipur and Rohini. The second checks all matching stations. Each run writes a private local snapshot under `data/processed/live/` (`focus.json` or `delhi.json`). These files are ignored by Git and excluded from the dashboard package. This is a manual check. There is no background schedule or cloud ingestion.
+The first command checks Alipur and Rohini. The second checks all matching stations. Each run writes a private local snapshot under `data/processed/live/` (`focus.json` or `delhi.json`). These files are ignored by Git and excluded from the dashboard package. This is a manual check. The independent scheduled poller is described in Phase 7D.
 
 **Discovery.** Query OpenAQ v3 for stationary CPCB locations (provider 168) in the Delhi bounding box with Delhi in their name, some station activity in the past 30 days and a PM2.5 sensor in µg/m³. This is a discovery heuristic. It can miss renamed or long-silent stations. OpenAQ IDs are separate from historical CPCB IDs. A full scan makes one measurement request per sensor with pacing and bounded retries. Authentication or quota errors stop the run. A partial report identifies failed sensors separately from empty responses.
 

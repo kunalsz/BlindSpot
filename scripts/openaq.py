@@ -12,6 +12,10 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class AccessError(Exception):
+    pass
+
+
 class FeedError(Exception):
     pass
 
@@ -32,7 +36,7 @@ class OpenAQ:
                     return json.load(response)["results"]
             except HTTPError as exc:
                 if exc.code in (401, 403, 429):
-                    raise SystemExit(f"OpenAQ HTTP {exc.code}. Check credentials or rate limit.") from None
+                    raise AccessError(f"OpenAQ HTTP {exc.code}. Check credentials or rate limit.") from None
                 if exc.code < 500 or attempt == 2:
                     raise FeedError(f"HTTP {exc.code}") from None
             except (URLError, TimeoutError, ConnectionError, ValueError, KeyError):
