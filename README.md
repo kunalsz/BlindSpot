@@ -9,6 +9,24 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7E • Incident register
+
+After each Delhi poll the ingestion Lambda evaluates the archived readings and updates a private DynamoDB table in the `blindspot-feed` stack. Read the register from a terminal with the existing Mumbai AWS profile.
+
+```sh
+.sam-env/bin/python -m scripts.incidents --active
+.sam-env/bin/python -m scripts.incidents
+.sam-env/bin/python -m scripts.incidents --json
+```
+
+The first command shows active signals. The second includes earlier signals. The third prints the underlying records, including the S3 evidence keys. Times in the records are UTC. The station name, sensor ID and case ID identify a specific signal. No external notifications are sent.
+
+- **Repeat** opens on 12 equal, contiguous, aligned 15-minute PM2.5 measurements. The engine checks the entire overlapping window so late arrivals can complete a sequence. A poll can first discover a sequence that already ended. `threshold_end` records the twelfth period end and `first_seen` records the cutoff of the first poll that detected it. `changed` indicates a different next reading, `interrupted` a loss of continuity and `revised` a sequence no longer supported by the latest data. Missing responses alone cannot establish recovery.
+- **Delay** requires two successful checks spaced 7.5–30 minutes apart with at least five other reporting locations. A measurement must be at least 180 minutes old and at least 90 minutes older than the other locations’ median. A successful query with no usable measurements also qualifies. These initial thresholds are heuristics. An API error breaks the pending streak and preserves existing incidents. Recovery requires an advancing reading less than 180 minutes old outside the delay condition.
+- **Evidence** includes a count of confirming polls, first and latest source archives, and the latest status change time. The repeat record retains the largest observed signed difference from the same-period Delhi median, with at least five other locations. Each location contributes one median even if it has several sensors. This is city-level context. Local sources, reporting practices and variation between stations all warrant investigation before attributing a fault.
+
+The register keeps one row per incident plus a rolling state row per sensor. A conditional DynamoDB transaction commits the state and its incident changes together. Equal or older poll cutoffs are skipped. To recover an unprocessed archive, use `--archive delhi/YYYY/MM/DD/HHMM.json.gz` with an existing S3 key. This writes to the register. Apply archives oldest first. Incident rows remain after the 90-day archive lifecycle, so older links can expire. A station absent from discovery receives no fresh assessment. Inspect the last check time before interpreting any active signal.
+
 ## Phase 7D • Scheduled Delhi ingestion
 
 The separate `blindspot-feed` SAM stack in Mumbai polls every 15 minutes when enabled. It has no API or public dashboard route. The private dashboard continues to serve the historical archive. Polling, storage, logs, alarms and the secret can incur charges even when no one opens the site.

@@ -7,7 +7,8 @@ def package():
     dest = Path(".feed-input")
     if dest.exists():
         rmtree(dest)
-    for source in ("scripts/openaq.py", "scripts/live.py", "scripts/ingest.py", "blindspot/replay.py"):
+    for source in ("scripts/openaq.py", "scripts/live.py", "scripts/ingest.py",
+                   "scripts/cases.py", "blindspot/incidents.py", "blindspot/replay.py"):
         target = dest / source
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(source, target)

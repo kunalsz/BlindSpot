@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from scripts.live import scan
+from scripts.cases import publish_cases
 from scripts.openaq import OpenAQ, stamp
 
 
@@ -59,7 +60,7 @@ def persist(table, sensor, archive):
         pass
 
 
-def ingest(api, table, s3, bucket, now):
+def ingest(api, table, s3, bucket, now, incidents=None):
     slot = now.replace(minute=now.minute//15*15, second=0, microsecond=0)
     try:
         table.update_item(Key={"pk": "poll"}, UpdateExpression="SET last_slot = :slot",
@@ -81,6 +82,8 @@ def ingest(api, table, s3, bucket, now):
                    errors=sum(s["status"].endswith("_error") for s in sensors),
                    missing_focus=report["missing_focus"],
                    median_age_minutes=report["median_age_minutes"])
+    if incidents:
+        summary["incidents"] = publish_cases(*incidents, report, key)
     print(json.dumps(summary))
     if summary["errors"] or not summary["usable"] or summary["missing_focus"]:
         raise RuntimeError("Incomplete Delhi poll. See archived status and log summary.")
@@ -93,4 +96,5 @@ def main(event, context):
         SecretId=os.environ["OPENAQ_SECRET"])["SecretString"]
     table = boto3.resource("dynamodb").Table(os.environ["STATIONS_TABLE"])
     return ingest(RecordingFeed(key), table, boto3.client("s3"),
-                  os.environ["HISTORY_BUCKET"], datetime.now(timezone.utc).replace(microsecond=0))
+                  os.environ["HISTORY_BUCKET"], datetime.now(timezone.utc).replace(microsecond=0),
+                  (boto3.client("dynamodb"), os.environ["INCIDENTS_TABLE"]))

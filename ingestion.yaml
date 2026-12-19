@@ -37,6 +37,20 @@ Resources:
       KeySchema:
         - AttributeName: pk
           KeyType: HASH
+  Incidents:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
   FeedLogs:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -58,6 +72,7 @@ Resources:
         Variables:
           HISTORY_BUCKET: !Ref History
           STATIONS_TABLE: !Ref Stations
+          INCIDENTS_TABLE: !Ref Incidents
           OPENAQ_SECRET: blindspot/openaq
       Policies:
         - Statement:
@@ -71,6 +86,11 @@ Resources:
               Action:
                 - dynamodb:UpdateItem
               Resource: !GetAtt Stations.Arn
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+              Resource: !GetAtt Incidents.Arn
       Events:
         EveryQuarter:
           Type: ScheduleV2
@@ -118,5 +138,7 @@ Outputs:
     Value: !Ref History
   Table:
     Value: !Ref Stations
+  Cases:
+    Value: !Ref Incidents
   Schedule:
     Value: !Ref PollEveryQuarter
