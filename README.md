@@ -9,6 +9,25 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7C • Check the Delhi PM2.5 feed
+
+Run either command from the repository root with Python 3.11+. Enter your [OpenAQ key](https://docs.openaq.org/using-the-api/api-key) at the hidden prompt or supply it through the process environment as `OPENAQ_API_KEY`. Keep the key out of shell arguments and Git.
+
+```sh
+.venv/bin/python -m scripts.live --focus
+.venv/bin/python -m scripts.live
+```
+
+The first command checks Alipur and Rohini. The second checks all matching stations. Each run writes a private local snapshot under `data/processed/live/` (`focus.json` or `delhi.json`). These files are ignored by Git and excluded from the dashboard package. This is a manual check. There is no background schedule or cloud ingestion.
+
+**Discovery.** Query OpenAQ v3 for stationary CPCB locations (provider 168) in the Delhi bounding box with Delhi in their name, some station activity in the past 30 days and a PM2.5 sensor in µg/m³. This is a discovery heuristic. It can miss renamed or long-silent stations. OpenAQ IDs are separate from historical CPCB IDs. A full scan makes one measurement request per sensor with pacing and bounded retries. Authentication or quota errors stop the run. A partial report identifies failed sensors separately from empty responses.
+
+**Timing.** Fetch [original measurements](https://docs.openaq.org/resources/measurements) with an extra hour of overlap and keep completed period ends in the preceding 24 hours. This allows for [out-of-order observations](https://docs.openaq.org/resources/latest). Times in JSON are UTC. Measurement age compares the common query cutoff with the latest usable period end. Internal gaps count missing quarter-hours between usable readings. Trailing slots may still arrive. Repeating the same command compares overlapping snapshots. For newly visible usable periods, the two request windows give approximate availability bounds assuming consistent responses. The first scan has no latency baseline. Corrections, caching and upstream processing can all affect visibility.
+
+**Review rule.** Exclude invalid, negative, flagged and conflicting values. Deduplicate matching observations and sort by period end. Apply the Phase 7B repeat rule only on aligned 15-minute series. Twelve identical consecutive values warrant review. Published quarter-hour values can repeat within an hour, so this check alone cannot diagnose a frozen instrument. A gap resets the sequence.
+
+**Field check on 20 December 2026 at 00:09:53 IST.** The 24-hour scan found 3,982 usable readings at 46 locations, all with quarter-hour periods. Median age was 84.9 minutes. Alipur had 89 readings with no internal gaps. Rohini had 86 with four missing internal slots. Punjabi Bagh had one 12-reading sequence at 207 µg/m³ with period ends from 10:00 to 12:45 IST on 19 December. This snapshot is a feasibility check. Future runs will differ.
+
 ## Phase 7B • Historical incident replay
 
 Open **Replay** and choose **Next event**. At 03:15 IST on 19 November 2025, Alipur has reported 161 µg/m³ twelve times in a row since 00:30. At that point 35 other Delhi sites report a median of 224.41 µg/m³. The alert uses only the exact repeats. The median and distinct companion channel counts give an analyst context for review.
