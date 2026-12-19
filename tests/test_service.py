@@ -24,6 +24,14 @@ class ServiceTests(unittest.TestCase):
         response = serve(event,lambda:self.api)
         return response["statusCode"],json.loads(response["body"])
 
+    def test_replay_route(self):
+        status, result = self.call("/episodes", replay="alipur")
+        self.assertEqual(status, 200)
+        self.assertEqual(result["threshold"], 12)
+        self.assertEqual(result["frames"][21]["event"], "opened")
+        self.assertNotIn("streams", self.api.catalog)
+        self.assertEqual(self.call("/episodes", replay="unknown")[0], 404)
+
     def test_all_episode_means(self):
         _, summaries = self.call("/episodes")
         self.assertEqual(len(summaries),19)

@@ -127,3 +127,12 @@ section.map{background:#10333e;color:white;display:flex;flex-direction:column;ju
 .linkTree{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:5px;margin:10px 0}
 .linkRow{grid-template-columns:minmax(0,1fr) 32px;height:36px}
 .linkRow span{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+
+.transport,.replayNumbers{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.replayNumbers{gap:16px 32px;margin:14px 0}
+.replayNumbers>div:nth-child(2){color:#566986}
+#elapsed{width:100%;height:8px;accent-color:#00816f;margin:14px 0 7px}
+.replayEvent{border-left:3px solid #d7e6e4;padding:6px 14px}
+.replayEvent:first-child{border-color:#ce7419;background:#fff7eb}
+#statusReplay{overflow-wrap:anywhere}
+#plotReplay svg{font:15px system-ui;fill:#536b73}

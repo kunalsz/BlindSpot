@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 from blindspot.service import Evidence
+from scripts.streams import streams
 from blindspot.handler import serve
 
 DATA = Path("data/processed")
@@ -100,7 +101,8 @@ class Archive:
                        lab=laboratory(examples["sha256"]))
         self.bundle = dict(self.catalog,episodes=all_runs,network=network)
         self.api = Evidence(self.bundle,self.panel,self.states,
-                            {k:self.sim[k] for k in ("start","end","hidden")})
+                            {k:self.sim[k] for k in ("start","end","hidden")},
+                            streams(examples["sha256"]))
 
     def compare(self, start, end, mode):
         if mode=="archive":

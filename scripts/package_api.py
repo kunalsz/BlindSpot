@@ -13,14 +13,14 @@ def package():
     dest = Path(".sam-input")
     dest.mkdir(exist_ok=True)
     build = hashlib.sha256()
-    for file in ("blindspot/handler.py","blindspot/audit.py","blindspot/service.py",
+    for file in ("blindspot/handler.py","blindspot/audit.py","blindspot/service.py","blindspot/replay.py",
                  "web/index.html","web/style.css","web/app.js"):
         target = dest/file
         target.parent.mkdir(exist_ok=True)
         copyfile(file,target)
         build.update(target.read_bytes())
     raw = json.dumps(dict(catalog=data.bundle,panel=data.panel,states=data.states,
-                          sim=data.api.catalog["simulation"]),allow_nan=False).encode()
+                          streams=data.api.streams,sim=data.api.catalog["simulation"]),allow_nan=False).encode()
     payload = gzip.compress(raw,mtime=0)
     (dest/"archive.json.gz").write_bytes(payload)
     version = dict(build=build.hexdigest(),dataset=hashlib.sha256(raw).hexdigest())

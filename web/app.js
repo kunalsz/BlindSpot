@@ -9,7 +9,9 @@ let catalog, archivePair, report, request=0, episode=0, peer=0, filter="", sort=
 const source="https://github.com/Vonter/india-cpcb-aqi";
 const limitation="Station sample only. No official AQI, causal diagnosis or inferred replacement.";
 const station = s => esc(catalog.network.names[s]);
+let playback;
 function mode(investigation,label) {
+  clearInterval(playback);
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",false));
   $("investigate").setAttribute("aria-pressed",investigation);
   $("trend").setAttribute("aria-pressed",!investigation);
@@ -336,6 +338,7 @@ async function start(){
     trace(response);catalogRuntime=$("runtime").textContent;
     archivePair=catalog.lead;
     $("investigate").onclick=investigate;
+    $("replay").onclick=()=>replayView();
     $("network").onclick=networkView;
     $("explore").onclick=explorer;
     $("lab").onclick=labView;
@@ -517,5 +520,120 @@ function labView(){
   $("scenario").onchange=e=>select(e.target.value);
   $("sample").onchange=e=>{sample=+e.target.value;labView();$("sample").focus()};
   document.querySelectorAll("[data-scenario]").forEach(b=>b.onclick=()=>{select(b.dataset.scenario);window.scrollTo(0,0)});
+}
+
+function replayChart(rows){
+  const top=Math.ceil(Math.max(1,...rows.flatMap(r=>[r.pm,r.other_median]))/50)*50;
+  const x=i=>44+620*i/Math.max(1,rows.length-1);
+  const y=v=>176-156*v/top;
+  function line(key,color){
+    let path="",connected=false,points="";
+    rows.forEach((r,i)=>{
+      if(r[key]==null){connected=false;return}
+      path+=(connected?"L":"M")+x(i)+" "+y(r[key]);
+      connected=true;
+      if(rows.length<25 || i===rows.length-1)points+=`<circle cx="${x(i)}" cy="${y(r[key])}" r="3" fill="${color}"/>`;
+    });
+    return `<path d="${path}" fill="none" stroke="${color}" stroke-width="3"/>${points}`;
+  }
+  return `<svg viewBox="0 0 684 210" width="100%" role="img" aria-label="PM2.5 and the same-time median across other Delhi stations, through the replay clock">
+    ${[0,top/2,top].map(v=>`<path stroke="#d9e4e4" d="M44 ${y(v)}H664"/><text x="36" y="${y(v)+5}" text-anchor="end">${v}</text>`).join("")}
+    ${line("other_median","#8495ac")}${line("pm","#00816f")}
+    ${rows.map((r,i)=>r.event==="opened"?`<path stroke="#ba5a10" stroke-dasharray="5 4" d="M${x(i)} 10V176"/>`:"").join("")}
+    <text x="44" y="202">${clock(rows[0].time)}</text><text x="664" text-anchor="end" y="202">${clock(rows.at(-1).time)}</text>
+  </svg>`;
+}
+
+async function replayView(key="alipur"){
+  page("replay","Historical replay · Delhi · 2025 · IST");
+  const token=request;
+  $("view").textContent="Preparing quarter-hour replay…";
+  let data;
+  try{
+    const res=await fetch("/episodes?replay="+key);
+    if(!res.ok)throw Error();
+    data=await res.json();
+    if(token!==request)return;
+    trace(res);
+  }catch{
+    if(token===request)$("view").textContent="Replay unavailable. Select Replay to retry.";
+    return;
+  }
+  const {frames,site,threshold}=data;
+  $("view").innerHTML=`<div class="stack">
+    <div class="title"><h1>When should we investigate?</h1>
+      <select id="windowChoice" aria-label="Replay window">
+        <option value="alipur">Alipur · 18 Nov</option><option value="rohini">Rohini · 14 Dec</option>
+        <option value="control">Alipur · 11 Nov · Control</option>
+      </select></div>
+    <section><div class="flex"><b id="ticker"></b>
+      <div class="transport"><button class="primary" id="play">Play</button><button id="step">+15 min</button>
+      <button id="nextEvent">Next event</button><button id="restart">Restart</button>
+      <select id="speed" aria-label="Playback speed"><option value="1000">1 slot/s</option><option value="250" selected>4 slots/s</option><option value="62.5">16 slots/s</option></select></div>
+    </div><progress id="elapsed" aria-label="Replay progress" max="${frames.length}"></progress>
+    <small>Recorded observations · Playback pauses when ${threshold} consecutive quarter-hour PM2.5 readings match exactly. A missing value breaks the sequence.</small></section>
+    <div class="grid"><div class="stack"><section><div class="flex"><h2>${station(site)}</h2><small>PM2.5 · µg/m³</small></div>
+      <div class="replayNumbers" id="numbers"></div><div id="plotReplay"></div>
+      <small>Median across other reporting Delhi stations at each step, shown with at least three readings. A dashed marker indicates an alert.</small></section>
+      <section id="channelsReplay"></section></div>
+      <aside class="stack"><section><div id="statusReplay" role="status"></div><div id="handoff"></div></section>
+      <section><h2>Incident timeline</h2><div id="timeline"></div></section></aside></div></div>`;
+  let index=0,playing=false;
+  $("windowChoice").value=key;
+  $("windowChoice").onchange=e=>replayView(e.target.value);
+  function pause(){
+    clearInterval(playback);
+    playing=false;
+    $("play").textContent="Play";
+  }
+  function render(){
+    const rows=frames.slice(0,index+1), current=rows.at(-1), done=index===frames.length-1;
+    const events=rows.filter(r=>r.event), opened=events.findLast(r=>r.event==="opened");
+    if(done || current.event==="opened")pause();
+    $("ticker").textContent=clock(current.time)+" IST"+(done?" · Complete":"");
+    $("elapsed").value=rows.length;
+    for(const id of ["play","step","nextEvent"])$(id).disabled=done;
+    $("numbers").innerHTML=`<div><small class="teal">● Station</small><b class="big teal">${fmt(current.pm)}</b></div>
+      <div><small>● Median · ${current.other_sites} sites</small><b class="big">${fmt(current.other_median)}</b></div>
+      <div><small>Identical readings</small><b class="big">${current.count}</b></div>`;
+    $("plotReplay").innerHTML=replayChart(rows);
+    const active=current.count>=threshold;
+    const lastRun=opened&&!active?rows.findLast(r=>r.count>=threshold):current;
+    $("channelsReplay").innerHTML=`<h2>Companion channels</h2><p>${lastRun.count?
+      `Distinct values over ${lastRun.count} readings at ${fmt(lastRun.pm)} µg/m³ · ${clock(lastRun.run_start)} to ${clock(lastRun.time)}`:"Waiting for a PM2.5 reading"}</p>
+      <div class="flex">${["PM10","NO₂","Temperature","Humidity"].map((label,i)=>
+        `<span>${label} <b>${lastRun[["pm10","no2","temperature","humidity"][i]+"_distinct"]}</b></span>`).join("")}</div>`;
+    const status=opened?"Review required":done?"No alert in this window":"Monitoring";
+    $("statusReplay").innerHTML=`<h2 class="${opened?"amber":"teal"}">${status}</h2>`+
+      (opened?`<b>${opened.incident}</b><p>${active?"PM2.5 is repeating.":"The sequence stopped. The incident remains open."} Compare the other channels and verify the station log before excluding any readings.</p>`:
+        `<p>${current.pm==null?"No PM2.5 reading at this time.":`${current.count} of ${threshold} matching readings.`} A repeat is a review signal, not a fault diagnosis.</p>`);
+    const labels={opened:"Review opened",continued:"Still repeating",interrupted:"Gap · continuity lost",changed:"Value changed"};
+    $("timeline").innerHTML=events.slice().reverse().map(r=>`<div class="replayEvent"><small>${clock(r.time)} IST</small><br><b>${labels[r.event]}</b>
+      ${r.count>=threshold?`<br>${r.count} readings at ${fmt(r.pm)} µg/m³`:""}</div>`).join("")||"<small>No events yet.</small>";
+    if(done && opened){
+      const run=catalog.episodes.find(r=>r.site===site && r.first_label===opened.run_start);
+      if(run){
+        $("handoff").innerHTML='<button class="primary" id="fullRun">Investigate full episode →</button>';
+        $("fullRun").onclick=()=>openRun(run.id);
+      }
+    }else $("handoff").replaceChildren();
+    publish({mode:"historical-replay",site,threshold,status,frames:rows},rows,
+      `${station(site)} · ${current.time} IST · ${status} · ${opened?opened.incident:"No incident"} · ${current.count} consecutive matching readings. Historical replay only.`);
+  }
+  function play(){
+    playing=true;
+    $("play").textContent="Pause";
+    playback=setInterval(()=>{if(token===request){index++;render()}},Number($("speed").value));
+  }
+  $("play").onclick=()=>playing?pause():play();
+  $("speed").onchange=()=>{if(playing){pause();play()}};
+  $("step").onclick=()=>{pause();index++;render()};
+  $("nextEvent").onclick=()=>{
+    pause();
+    do{index++}while(index<frames.length-1&&!frames[index].event);
+    render();
+  };
+  $("restart").onclick=()=>{pause();index=0;render()};
+  render();
 }
 start();

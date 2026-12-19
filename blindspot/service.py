@@ -5,6 +5,7 @@ import json
 from statistics import fmean
 
 from .audit import audit
+from .replay import THRESHOLD, snapshots
 
 
 def digest(value):
@@ -12,7 +13,8 @@ def digest(value):
 
 
 class Evidence:
-    def __init__(self, catalog, panel, states, sim):
+    def __init__(self, catalog, panel, states, sim, streams=None):
+        self.streams = streams or {}
         self.panel, self.states = panel, states
         self.episodes = catalog["episodes"]
         self.catalog = {**catalog, "simulation":sim, "episodes":[
@@ -78,6 +80,10 @@ class Evidence:
             if path=="/catalog":
                 return self.catalog
             if path=="/episodes":
+                if "replay" in args:
+                    stream = self.streams[args["replay"]]
+                    return dict(site=stream["site"], threshold=THRESHOLD,
+                                frames=list(snapshots(**stream)))
                 runs = self.catalog["episodes"]
                 if args.get("scope") == "network":
                     return runs

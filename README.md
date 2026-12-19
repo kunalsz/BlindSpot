@@ -9,13 +9,21 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7B • Historical incident replay
+
+Open **Replay** and choose **Next event**. At 03:15 IST on 19 November 2025, Alipur has reported 161 µg/m³ twelve times in a row since 00:30. At that point 35 other Delhi sites report a median of 224.41 µg/m³. The alert uses only the exact repeats. The median and distinct companion channel counts give an analyst context for review.
+
+Play resumes from the alert. Step forward through the gap and finish the window to open the full investigation. The first missing slot at 17:30 on 20 November interrupts the sequence after 164 readings. The review stays open because missing data cannot establish recovery. Compare Rohini on 14 December or try the Alipur control starting 11 November. These selected windows illustrate the rule and cannot estimate its false positive rate.
+
+The development server and packager use DuckDB and the pinned `data/raw/2025.parquet` to extract three windows. The packaged Lambda handles `GET /episodes?replay=alipur` (also `rohini` and `control`) in one request per window. It computes snapshots in timestamp order and returns them together. The playback chart and exports include only observations through the displayed clock. Other-site medians require at least three valid same-time values and exclude the target. Each replay starts with empty state. Times refer to archive labels. Real delivery latency, persistent tickets and external notifications are outside this simulation.
+
 ## Phase 6 • Reconstruction experiments
 
 [Read the evaluation](reports/reconstruction.md) and [frozen protocol](reports/reconstruction-protocol.md). After preparing the Phase 1 panel, run `.venv/bin/python -m evaluation.reconstruct`. The weighted estimator reduced error during sustained outages but failed the validation requirement for direction accuracy. Estimates appear only in the experiment view. The operational audit uses original observations only.
 
 ## Phase 5 • Run the AWS SAM demo
 
-The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its two modules, plus a compressed evidence snapshot and version hashes. Keep the generated evidence out of the public repository and restrict cloud access to authorized identities.
+The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its supporting modules, plus a compressed evidence snapshot and version hashes. Keep the generated evidence out of the public repository and restrict cloud access to authorized identities.
 
 From a clean checkout, install the Phase 0 environments and start Docker. Then run these commands from the project root.
 
@@ -71,7 +79,7 @@ After generating the Phase 1 panel, Phase 2 evidence, Phase 3 reports and Phase 
 .venv/bin/python -m scripts.dashboard
 ```
 
-Open [BlindSpot on localhost](http://127.0.0.1:8040). Use `--port 8041` if needed. The read-only server binds to loopback and uses Python's standard library. It serves the three web assets and two JSON endpoints only. Restart after rebuilding the source files. No external browser libraries or public hosting are required.
+Open [BlindSpot on localhost](http://127.0.0.1:8040). Use `--port 8041` if needed. The read-only server binds to loopback and uses DuckDB at startup. It serves the dashboard assets and evidence API. Restart after rebuilding the source files. No external browser libraries or public hosting are required.
 
 - **Investigation** opens the Alipur episode. Choose a run within the selected city and season. Move the timeline slider with the arrow keys, compare the four companion channels and select a station to inspect its historical relationship. Exclusion overlays a second mean and highlights the largest absolute effect across fully covered hours.
 - **Trend audit** opens the earliest supported strict reversal within the 39-site comparison cohort. Choose two IST hours or step with the arrows. Select a waterfall bar to filter contributions. Expand the grid for the later date. The fixed simulated dropout uses a separate complete 38-site sample. Restore brings back the hidden readings. Back to archive returns to the previous hour pair.
