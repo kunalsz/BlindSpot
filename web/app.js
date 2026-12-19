@@ -26,8 +26,8 @@ function publish(data,rows,summary) {
   report={data:{...data,summary,source,source_sha256:catalog.sha256,timezone:"Asia/Kolkata",units:"PM2.5 µg/m³",limitation},rows};
   $("actions").hidden=false;
 }
-function download(type) {
-  const payload={...report.data,execution:$("runtime").textContent,exported_utc:new Date().toISOString()};
+function download(type,evidence=report) {
+  const payload={...evidence.data,execution:$("runtime").textContent,exported_utc:new Date().toISOString()};
   let text=JSON.stringify(payload,null,2);
   if(type==="csv"){
     const quote=v=>{
@@ -35,7 +35,7 @@ function download(type) {
       return '"'+String(value??"").replaceAll('"','""')+'"';
     };
     const meta=Object.entries(payload).filter(([,v])=>typeof v!=="object");
-    const rows=report.rows.map(row=>({...Object.fromEntries(meta),...row}));
+    const rows=evidence.rows.map(row=>({...Object.fromEntries(meta),...row}));
     const fields=Object.keys(rows[0]);
     text=[fields,...rows.map(row=>fields.map(k=>row[k]))].map(r=>r.map(quote).join(",")).join("\r\n");
   }
@@ -670,6 +670,7 @@ function liveView(){
     <div id="liveBody" hidden><div class="stack">
       <div id="feedWarning" hidden class="warning"></div>
       <div class="tiles" id="feedStats"></div>
+      <section id="impact"></section>
       <div id="queue"></div>
       <div class="liveGrid">
         <section class="stationPanel"><div class="flex"><h2>Stations</h2><small id="matches"></small></div>
@@ -683,6 +684,93 @@ function liveView(){
       <small>PM2.5 · µg/m³ · Measurement periods end at the displayed IST times. All ages are calculated at refresh.
       A delay or repeat calls for review and cannot establish a sensor fault.</small>
     </div></div></div>`;
+  let pinnedEnd=null, currentImpact=null;
+  function stationImpact(){
+    const el=$("stationImpact");
+    if(!el)return;
+    const s=snapshot.sensors.find(r=>r.sensor===selected);
+    el.textContent="";
+    if(!s||!currentImpact?.supported)return;
+    const {start,end,rows}=currentImpact;
+    const row=rows.find(r=>r.site===s.location);
+    const role=row?({exit:"Earlier hour only",entry:"Later hour only",matched:"Present in both hours"})[row.kind]:"Neither hour complete";
+    el.textContent=ist(start)+" → "+ist(end)+" · "+role+
+      (row?" · "+signed(row.delta)+" µg/m³ contribution to the observed change.":".");
+  }
+  function showImpact(){
+    const {pairs,locations,minimum}=snapshot.impact;
+    const supported=pairs.filter(p=>p.supported);
+    const latest=supported[0];
+    const largest=supported.reduce((a,b)=>!a||Math.abs(b.turnover)>Math.abs(a.turnover)?b:a,null);
+    const expired=pinnedEnd&&!pairs.some(p=>p.end===pinnedEnd);
+    if(expired)pinnedEnd=null;
+    const pair=pairs.find(p=>p.end===pinnedEnd)||latest||pairs[0];
+    currentImpact=pair;
+    stationImpact();
+    const panel=$("impact");
+    const open=$("impactDetail")?.open;
+    const sharedOpen=$("sharedImpact")?.open;
+    const label=p=>ist(p.start)+" → "+ist(p.end);
+    panel.innerHTML=`<div class="flex"><div><h2>Did station coverage change the trend?</h2>
+      <small>Delhi · PM2.5 in µg/m³ · Hours ending in IST</small></div>
+      <div class="impactControls"><select id="impactPair" aria-label="Compare hours">
+      <option value="">Latest supported hours</option>
+      ${pairs.map(p=>`<option value="${p.end}">${label(p)}${p.supported?"":" · Limited"}</option>`).join("")}
+      </select><button id="largestImpact" ${largest?"":"disabled"}>Largest coverage effect</button></div></div>
+      <div id="impactResult"></div>`;
+    $("impactPair").value=pinnedEnd||"";
+    $("impactPair").onchange=e=>{pinnedEnd=e.target.value||null;showImpact();$("impactPair").focus()};
+    $("largestImpact").onclick=()=>{pinnedEnd=largest.end;showImpact();$("largestImpact").focus()};
+    const out=$("impactResult");
+    if(!pair){out.textContent="Waiting for two complete hours.";return}
+    const [a,b,c]=pair.counts;
+    const selection=`<div class="impactPeriod"><b>${label(pair)}</b> · ${a} → ${b} of ${locations} locations · ${c} in both hours</div>`;
+    const rules=`Each location needs all four quarter-hours. Both hours need at least ${minimum} locations, with at least five shared and 50% overlap across the union. Late readings can revise the comparison.`;
+    if(!pair.supported){
+      out.innerHTML=selection+`<p class="warning">Insufficient coverage for a reliable comparison.</p><p>${rules}</p>`;
+      return;
+    }
+    const [x,y,u,v]=pair.means;
+    const delta=(n,base)=>`${signed(n)}${base>0?` <small>(${signed(100*n/base)}%)</small>`:""}`;
+    const changes=pair.rows.filter(r=>r.kind!=="matched");
+    const names=new Map(snapshot.sensors.map(s=>[s.location,s.name]));
+    const full=pair.rows.map(r=>({...r,station:names.get(r.site)}));
+    const count=kind=>changes.filter(r=>r.kind===kind).length;
+    const outcome=pair.reversal?"Direction reverses when coverage is held fixed.":
+      pair.status==="direction uncertain"?"Direction uncertain. At least one change is within ±5 µg/m³.":
+      `Both comparisons show a ${pair.observed>0?"rise":"fall"}.`;
+    const explanation=changes.length===0?"The same locations reported in both hours.":
+      Math.abs(pair.turnover)<0.005?"Entries and exits had a negligible net effect.":
+      `Changing coverage shifted the all-location change ${pair.turnover>0?"up":"down"} by ${fmt(Math.abs(pair.turnover))} µg/m³.`;
+    const siteTable=rows=>`<div class="scroll"><table><thead><tr><th>Location</th><th>Coverage</th><th>Earlier</th><th>Later</th><th>Contribution</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td><button data-location="${r.site}">${esc(r.station)}</button></td>
+        <td>${({matched:"Both",exit:"Earlier only",entry:"Later only"})[r.kind]}</td>
+        <td data-heading="Earlier">${fmt(r.before)}</td><td data-heading="Later">${fmt(r.after)}</td><td data-heading="Contribution"><b>${signed(r.delta)}</b></td></tr>`).join("")}</tbody></table></div>`;
+    out.innerHTML=selection+`
+      ${expired?'<p>The selected hours left the rolling window. Showing the latest supported pair.</p>':""}
+      ${!pinnedEnd&&pair!==pairs[0]?'<small>Newer hours have insufficient coverage.</small>':""}
+      <div class="impactMetrics">
+      <div>All reporting locations<b class="big">${delta(pair.observed,x)}</b><small>${fmt(x)} → ${fmt(y)} µg/m³</small></div>
+      <div>Same locations only<b class="big">${delta(pair.matched,u)}</b><small>${fmt(u)} → ${fmt(v)} µg/m³</small></div>
+      <div>Coverage effect<b class="big">${signed(pair.turnover)}</b><small>${count("exit")} left (${signed(pair.exit)}) · ${count("entry")} joined (${signed(pair.entry)})</small></div></div>
+      <p class="impactVerdict"><b>${outcome}</b> ${explanation}</p>
+      <details id="impactDetail" ${open?"open":""}><summary>Inspect contributions · ${changes.length} locations changed coverage</summary>
+      <p>Same-location change + departures + arrivals = all-location change. Each percentage uses its own earlier mean. Select a location to inspect its readings.</p>
+      ${changes.length?siteTable(full.filter(r=>r.kind!=="matched")):""}
+      <details id="sharedImpact" ${sharedOpen?"open":""}><summary>Shared locations · ${c}</summary>${siteTable(full.filter(r=>r.kind==="matched"))}</details>
+      <p>${rules} Entries and exits describe data availability. No missing value is estimated.</p>
+      <div class="impactControls"><button id="impactCsv">Contributions CSV ↓</button><button id="impactJson">Evidence JSON ↓</button></div>
+      </details>`;
+    out.querySelectorAll("[data-location]").forEach(button=>button.onclick=()=>{
+      const sensor=snapshot.sensors.find(s=>s.location===Number(button.dataset.location));
+      select(sensor.sensor);
+      $("stationFocus").scrollIntoView({block:"start"});
+    });
+    const evidence={data:{mode:"live-impact",source:"CPCB via OpenAQ v3",units:"PM2.5 µg/m³",timezone:"UTC",
+      cutoff:snapshot.cutoff,locations,minimum,policy:rules,...pair,rows:full},rows:full};
+    $("impactCsv").onclick=()=>download("csv",evidence);
+    $("impactJson").onclick=()=>download("json",evidence);
+  }
   function active(id){return snapshot.incidents.some(c=>c.sensor_id===id&&c.status==="active")}
   function select(id){
     selected=id;
@@ -718,8 +806,10 @@ function liveView(){
       ${s.aligned?`<div class="monitorChart">${replayChart(rows,ist)}</div><div class="flex"><b class="teal">● Station</b><span class="peerKey">● Other locations’ median</span><small>24 hours</small></div>
         <input id="inspectTime" type="range" min="0" max="95" aria-label="Inspect measurement period"><output id="pointReading" for="inspectTime"></output><p>Each point uses the same quarter-hour. The median requires five other locations. Blank periods have no usable value.</p>`:
         `<p class="warning">${s.status==="ok"?"Cadence differs from the 15-minute grid.":s.status==="no_usable_data"?"No usable measurements in this poll.":"Source check unsuccessful."}</p>`}
+      <h3 class="evidenceTitle">Location contribution</h3><p id="stationImpact"></p>
       <h3 class="evidenceTitle">Incident evidence</h3>
       ${cases.map(c=>incidentCard(c,snapshot.cutoff)).join("")||"<p>No active or recently observed incidents.</p>"}`;
+    stationImpact();
     const slider=$("inspectTime");
     if(slider){
       const show=()=>{
@@ -752,6 +842,7 @@ function liveView(){
     $("queue").innerHTML=`<h2>Active and recently observed incidents</h2><div class="caseStrip">`+
       (incidents.map(c=>`<button data-sensor="${c.sensor_id}" class="${c.status==="active"?"urgent":""}">
       <b>${esc(c.station.split(",")[0])}</b> · ${c.kind==="delay"?"Reporting delay":"Repeated PM2.5"} · ${esc(c.status)}</button>`).join("")||"<small>No signals in the last 24 hours.</small>")+"</div>";
+    showImpact();
     const expanded=[...document.querySelectorAll("#stationFocus details")].map(d=>d.open);
     renderList();
     detail();

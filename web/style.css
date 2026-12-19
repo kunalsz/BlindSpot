@@ -173,3 +173,31 @@ button.liveRow{padding:10px 6px;border:1px solid transparent;border-bottom-color
   #stationFocus .replayNumbers small{font-size:11px}
   .monitorChart{font-size:21px}
 }
+
+.impactControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.impactPeriod{margin-top:14px;color:var(--muted);font-size:14px}
+.impactMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;gap:16px}
+.impactMetrics>div{padding:10px 16px;border-left:3px solid #9cb1bb;background:#f5f8f9}
+.impactMetrics>div:nth-child(2){border-color:var(--teal)}
+.impactMetrics>div:last-child{background:#eaf6f3;border-color:#43978a}
+.impactMetrics .big small{font-size:15px;letter-spacing:0;font-weight:500}
+.impactVerdict{margin-top:12px;color:var(--ink)}
+#impactDetail .impactControls{margin-top:12px}
+#impactDetail td button{padding:4px 8px;color:var(--teal);font-weight:600;white-space:normal;text-align:left;min-width:145px}
+@media(max-width:800px){
+  .impactMetrics{grid-template-columns:1fr;gap:6px;font-size:14px}
+  .impactMetrics>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 4px;padding:7px 10px}
+  .impactMetrics .big{font-size:21px;text-align:right}
+  .impactMetrics .big small{font-size:13px}
+  .impactMetrics>div>small{grid-column:1/-1}
+}
+@media(max-width:620px){
+  #impactDetail table,#impactDetail tbody{display:block}
+  #impactDetail thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #impactDetail tr{display:grid;grid-template-columns:1fr 1fr 1.2fr;border-bottom:1px solid var(--line);padding:8px 0}
+  #impactDetail td{padding:4px 0;border:0;text-align:left;white-space:normal;font-size:13px}
+  #impactDetail td:first-child{grid-column:1/3}
+  #impactDetail td:nth-child(2){align-self:center;text-align:right}
+  #impactDetail td:nth-child(n+3)::before{display:block;font-size:12px;color:var(--muted);content:attr(data-heading)}
+  #impactDetail td:last-child{text-align:right}
+}

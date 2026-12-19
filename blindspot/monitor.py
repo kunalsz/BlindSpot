@@ -6,7 +6,9 @@ import re
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from statistics import median
+from statistics import fmean, median
+
+from .audit import audit
 
 
 def utc(label):
@@ -15,6 +17,31 @@ def utc(label):
 
 def age(now, label):
     return int((now - utc(label)).total_seconds() // 60)
+
+
+def live_impact(times, grouped, locations):
+    """Compare adjacent completed IST hours, using measurement period ends."""
+    hours = []
+    for i in range(3, len(times)):
+        label = times[i]
+        if (utc(label)+timedelta(hours=5, minutes=30)).minute:
+            continue
+        quarters = [grouped.get(t, {}) for t in times[i-3:i+1]]
+        complete = set.intersection(*(set(q) for q in quarters))
+        panel = {site: fmean(q[site] for q in quarters) for site in complete}
+        hours.append((label, panel))
+    pairs = []
+    minimum = max(5, (len(locations)+1)//2)
+    for (start, before), (end, after) in zip(hours, hours[1:]):
+        result = audit(before, after)
+        if min(len(before), len(after)) < minimum:
+            result.update(status="limited coverage", reversal=None)
+        elif result["status"] in ("no common sites", "limited overlap"):
+            result["reversal"] = None
+        result["supported"] = result["reversal"] is not None
+        result.update(start=start, end=end)
+        pairs.append(result)
+    return dict(locations=len(locations), minimum=minimum, pairs=pairs[::-1])
 
 
 def build(report, states, incidents, now):
@@ -56,6 +83,7 @@ def build(report, states, incidents, now):
     ages = [s["age"] for s in sensors if s["age"] is not None]
     return dict(cutoff=cutoff, read_at=now.isoformat(), poll_age=age(now,cutoff),
                 median_age=median(ages) if ages else None, times=times,
+                impact=live_impact(times, grouped, {s["location_id"] for s in rows}),
                 sensors=sensors, incidents=recent, missing_focus=report.get("missing_focus", []))
 
 

@@ -9,6 +9,16 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7G • Live coverage impact
+
+Open [Live](http://127.0.0.1:8046/#live) through the signed bridge. Compare the change across all reporting Delhi locations with the change across the same locations in both hours. The **coverage effect** is the first change minus the second, in µg/m³. Percentages use their own earlier means and are omitted for a zero baseline. The result describes the reporting sample. It cannot establish how pollution changed at unobserved locations.
+
+**Latest supported hours** follows the most recent eligible adjacent pair. Select a specific pair to keep it during refreshes, or choose **Largest coverage effect** to inspect the largest absolute effect among eligible pairs. The selector labels hours by their IST end times. A 22:00 hour includes measurements ending at 21:15, 21:30, 21:45 and 22:00. A location must have all four. Each quarter uses the median across valid aligned sensors at that location. Flagged incidents remain in the measurement sample when the readings pass the ingestion checks. No missing readings are filled.
+
+The dashboard reuses the historical audit’s exact decomposition, five-location minimum shared sample, 50% minimum intersection over union and ±5 µg/m³ direction threshold. Live comparisons additionally require at least half the locations in the poll in each hour. This coverage safeguard limits comparisons during publication delays. A reversal requires opposite signs with both magnitudes above five and all coverage checks met.
+
+**Inspect contributions** separates departures and arrivals from changes at shared locations. Each departure contributes the earlier shared mean minus its earlier reading, divided by the earlier location count. Each arrival contributes its later reading minus the later shared mean, divided by the later count. Each shared location contributes its own change divided by the shared count. Select a location for its sensor chart or download the CSV and JSON evidence. Exports preserve unrounded values, UTC hour ends and the source poll cutoff. Late data may change earlier comparisons in the next snapshot.
+
 ## Phase 7F • Live monitoring
 
 Start the [signed loopback bridge](#iam-protected-cloud-dashboard) and open [Live](http://127.0.0.1:8046/#live). The browser checks for updates once a minute while this tab is selected. **Refresh now** reads saved evidence. Only the independent 15-minute ingestion job calls OpenAQ. Network, Replay and the other tabs continue to use the 2025 archive.
