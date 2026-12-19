@@ -8,7 +8,7 @@
 
 ## Phase 5 • Run the AWS SAM demo
 
-The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its two modules, plus a compressed evidence snapshot and version hashes. Keep generated files local pending the publication checks below.
+The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its two modules, plus a compressed evidence snapshot and version hashes. Keep the generated evidence out of the public repository and restrict cloud access to authorized identities.
 
 From a clean checkout, install the Phase 0 environments and start Docker. Then run these commands from the project root.
 
@@ -38,11 +38,22 @@ curl -sS http://127.0.0.1:8045/simulate -H 'Content-Type: application/json' \
   -d '{"start":"2025-11-09 00:00:00","end":"2025-11-09 01:00:00","shared":true,"hidden":["site_103"]}'
 ```
 
-### Optional cloud deployment
+### IAM-protected cloud dashboard
 
-No cloud resources are required for the local demo. Before public deployment, resolve database and content permissions, check remaining credits and configure an AWS Budget alert in the intended account. Throttling is not a spending cap. The unauthenticated API and static page would be publicly readable. The template specifies five requests per second with burst ten, and three-day log retention. Application logs contain request ID, status, handler duration and build/data hashes.
+The Mumbai stack uses a regional HTTP API with AWS_IAM on all nine routes. It is internet-reachable and requires signed requests. An unsigned browser visit returns 403. This is IAM access control, not a VPC-only endpoint. No public data link is provided. The SAM-local environment is for development and does not demonstrate cloud authentication.
 
-After the local build, use an authorized account with SAM and run `sam deploy --guided --region ap-south-1 --stack-name blindspot`. Inspect the proposed changes and use the DashboardUrl output. Keep the HTTP API default stage. A separate Amplify app or database is unnecessary for this version. Check the public URL in a signed-out browser and match an invocation to CloudWatch logs before claiming cloud operation. After judging, run `sam delete --stack-name blindspot --region ap-south-1`. Verify deletion of the stack, function, log group and API. Check for residual deployment artifacts and costs, leaving shared buckets intact.
+Use the SAM Python environment below and a temporary AWS CLI profile with CloudFormation DescribeStacks for this stack and execute-api Invoke for the API. Sign in again only if necessary. Run from the repo root.
+
+```sh
+aws login --profile blindspot --region ap-south-1
+.sam-env/bin/python -m scripts.private_dashboard
+```
+
+Open http://127.0.0.1:8046/ in a new tab on this computer. The loopback bridge signs requests with SigV4. AWS credentials stay in the local AWS SDK. Local processes can use the bridge while it is running. Use it only on a trusted machine and stop it with Ctrl+C when finished. To end the CLI session, run `aws logout --profile blindspot`. Do not expose the bridge through a tunnel or bind it to a shared interface.
+
+For the video, show the AWS Lambda request ID after Simulate outage and find the same ID in the stack's ApiLogs CloudWatch log group. The template sets a three-day log retention and throttles the default stage to five requests per second with burst ten. These limits do not cap billing. Monitor credits and configure a budget alert in the AWS account.
+
+For an authorized update, rebuild with `.venv/bin/python -m scripts.package_api` and `PATH="$PWD/.sam-env/bin:$PATH" .sam-env/bin/sam build`. Use `.sam-env/bin/sam deploy --profile blindspot --region ap-south-1 --stack-name blindspot --resolve-s3 --capabilities CAPABILITY_IAM --confirm-changeset` and review changes before execution. Keep all routes signed. After judging, if retiring the service, run `.sam-env/bin/sam delete --stack-name blindspot --region ap-south-1 --profile blindspot` and review residual artifacts and charges. Leave shared SAM storage intact.
 
 ## Phase 4 • Local investigation interface
 
@@ -75,7 +86,7 @@ Open [the evidence guide](data/RELIABILITY.md) for outputs, assumptions and diff
 
 ## Phase 0 • 19 December 2026
 
-The repository contains a minimal AWS SAM health handler, a synthetic calculation check and tools for obtaining the source data. The local interface is available. The deployed API is pending.
+The repository contains a minimal AWS SAM health handler, a synthetic calculation check and tools for obtaining the source data. The local interface is available. The deployed API requires IAM authentication.
 
 Run from the repository root with Python, uv, curl and Docker available.
 
