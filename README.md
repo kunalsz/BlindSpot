@@ -1,5 +1,7 @@
 # BlindSpot
 
+[Open the dashboard](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#review) · [Live Delhi monitor](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#live)
+
 BlindSpot helps air-quality analysts check whether a change in average PM2.5 reflects changing readings or a change in which stations reported. It also flags repeated and delayed measurements for investigation before a bulletin goes out.
 
 ## Why station coverage matters

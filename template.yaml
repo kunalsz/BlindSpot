@@ -14,9 +14,6 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       StageName: $default
-      Auth:
-        EnableIamAuthorizer: true
-        DefaultAuthorizer: AWS_IAM
       DefaultRouteSettings:
         ThrottlingBurstLimit: 10
         ThrottlingRateLimit: 5

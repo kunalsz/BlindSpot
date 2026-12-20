@@ -1,6 +1,6 @@
 # BlindSpot operations guide
 
-Start with the [local setup](README.md#run-locally). Run all commands from the repository root. A manual OpenAQ check saves a local snapshot. The live dashboard requires the scheduled feed and the authenticated AWS API.
+Start with the [local setup](README.md#run-locally). Run all commands from the repository root. A manual OpenAQ check saves a local snapshot. The live dashboard requires the scheduled feed and the public AWS API.
 
 ## AWS tools
 
@@ -14,7 +14,7 @@ uv pip install --python .sam-env/bin/python aws-sam-cli==1.175.0
 
 ## Local API with AWS SAM
 
-The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its supporting modules, plus a compressed evidence snapshot and version hashes. Keep the generated evidence out of the public repository and restrict cloud access to authorized identities.
+The [SAM template](template.yaml) serves the dashboard and HTTP API from one Python 3.12 Lambda. No CORS setup or frontend secrets are needed. The browser requests one episode at a time. Python computes exclusion means from the normalized Delhi panel, validates simulation masks and runs the turnover calculation. [The packager](scripts/package_api.py) includes the three static assets, the handler and its supporting modules, plus a compressed evidence snapshot and version hashes. Keep the generated evidence out of the public repository and restrict direct storage access to authorized identities.
 
 Start Docker after building the historical dataset. Generate the reconstruction results before packaging.
 
@@ -54,7 +54,7 @@ The first command checks Alipur and Rohini. The second checks all matching stati
 
 ## Scheduled Delhi ingestion
 
-The separate `blindspot-feed` SAM stack in Mumbai polls every 15 minutes when enabled. It has no API or public dashboard route. The private dashboard reads saved polls and serves the historical archive. Polling, storage, logs, alarms and the secret can incur charges even when no one opens the site.
+The separate `blindspot-feed` SAM stack in Mumbai polls every 15 minutes when enabled. It has no API or public dashboard route. The public dashboard reads saved polls and serves the historical archive. Polling, storage, logs, alarms and the secret can incur charges even when no one opens the site.
 
 **Setup and controls.** Use the existing SAM environment, AWS profile `blindspot` and a working OpenAQ key. The helper creates or replaces the plain-string secret `blindspot/openaq` directly in Mumbai Secrets Manager through a hidden terminal prompt. Run it only on initial setup or key rotation. The next poll reloads the secret.
 
@@ -69,33 +69,24 @@ Before enabling a new installation, invoke the function named in the stack's Fun
 
 **Failures.** A conditional DynamoDB claim on the `poll` row admits one attempt per UTC quarter-hour. The client paces requests, retries transient errors and stops on authentication or rate-limit failures. The archive write precedes station updates. Partial sensor failures are recorded and raise an invocation error. A failed poll keeps its slot claim. The next scheduled poll queries the overlapping window again. CloudWatch retains logs for seven days. Check the FeedErrors alarm and, while enabled, MissingPoll for two consecutive empty 15-minute invocation periods. Alarms have no notification subscribers.
 
-## IAM-protected cloud dashboard
+## Public cloud dashboard
 
-The Mumbai stack uses a regional HTTP API with AWS_IAM on all ten routes. It is internet-reachable and requires signed requests. An unsigned browser visit returns 403. This is IAM access control, not a VPC-only endpoint. No public data link is provided. The SAM-local environment is for development and does not demonstrate cloud authentication.
-
-Use the SAM Python environment above and a temporary AWS CLI profile with CloudFormation DescribeStacks for this stack and execute-api Invoke for the API. Sign in again only if necessary. Run from the repo root.
-
-```sh
-aws login --profile blindspot --region ap-south-1
-.sam-env/bin/python -m scripts.private_dashboard
-```
-
-Open http://127.0.0.1:8046/ in a new tab on this computer. The loopback bridge signs requests with SigV4. AWS credentials stay in the local AWS SDK. Local processes can use the bridge while it is running. Use it only on a trusted machine and stop it with Ctrl+C when finished. To end the CLI session, run `aws logout --profile blindspot`. Do not expose the bridge through a tunnel or bind it to a shared interface.
+Open the [dashboard](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#review) directly. All ten API Gateway routes accept unsigned requests, including live measurements, incident details and simulation results. Simulations do not modify stored data. The Lambda execution role reads the private feed bucket and incident table. Only the ingestion service needs the OpenAQ key. Keep credentials out of browser code and API responses.
 
 To trace a request, read the AWS Lambda request ID after Simulate outage and find the same ID in the stack's ApiLogs CloudWatch log group. The template sets a three-day log retention and throttles the default stage to five requests per second with burst ten. These limits do not cap billing. Monitor credits and configure a budget alert in the AWS account.
 
-For an authorized update, rebuild with `.venv/bin/python -m scripts.package_api` and `PATH="$PWD/.sam-env/bin:$PATH" .sam-env/bin/sam build`. Use `.sam-env/bin/sam deploy --profile blindspot --region ap-south-1 --stack-name blindspot --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides CasesTable=TABLE_NAME FeedBucket=BUCKET_NAME --confirm-changeset` with the feed outputs (`Cases` and `Archive`) and review changes before execution. Keep all routes signed. To retire the service, run `.sam-env/bin/sam delete --stack-name blindspot --region ap-south-1 --profile blindspot` and review residual artifacts and charges. Leave shared SAM storage intact.
+For an authorized update, rebuild with `.venv/bin/python -m scripts.package_api` and `PATH="$PWD/.sam-env/bin:$PATH" .sam-env/bin/sam build`. Use `.sam-env/bin/sam deploy --profile blindspot --region ap-south-1 --stack-name blindspot --resolve-s3 --capabilities CAPABILITY_IAM --parameter-overrides CasesTable=TABLE_NAME FeedBucket=BUCKET_NAME --confirm-changeset` with the feed outputs (`Cases` and `Archive`) and review changes before execution. Review any new routes for public exposure. To retire the service, run `.sam-env/bin/sam delete --stack-name blindspot --region ap-south-1 --profile blindspot` and review residual artifacts and charges. Leave shared SAM storage intact.
 
 ## Live monitoring
 
-Start the [signed loopback bridge](#iam-protected-cloud-dashboard) and open [Live](http://127.0.0.1:8046/#live). The browser checks for updates once a minute while this tab is selected. **Refresh now** reads saved evidence. Only the independent 15-minute ingestion job calls OpenAQ. Network, Replay and the other tabs continue to use the 2025 archive.
+Open [Live](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#live). The browser checks for updates once a minute while this tab is selected. **Refresh now** reads saved evidence. Only the independent 15-minute ingestion job calls OpenAQ. Network, Replay and the other tabs continue to use the 2025 archive.
 
 - Select an active or recently observed incident to inspect its status, measurement times, evidence and archive references. The list includes active incidents and those seen within 24 hours of the latest poll. Search stations or filter by incident, missing reading or age. Rows correspond to PM2.5 sensors. A location may have multiple sensors.
 - The poll time is the data cutoff. Reading age measures minutes from the latest usable period end to the dashboard request. Age at incident assessment stays fixed to its original check. The three-hour filter is a viewing aid. The incident rule also requires peer support and consecutive checks.
 - Move the chart slider to inspect any of the last 96 quarter-hours. The comparison uses at least five other locations at the same period end. A blank slot can reflect delayed publication. Internal gaps count absent slots between the first and last usable readings only.
 - The monitor flags polls at least 30 minutes old, incomplete assessments and failed refreshes. After a refresh failure, displayed ages remain frozen with the previous snapshot. Offline Python and SAM-local previews show an availability message.
 
-The signed `GET /live` Lambda reads the incident table and the corresponding compressed Delhi poll from S3. The response excludes the raw provider payload. Each refresh scans the incident register, so read costs will increase with history. For a new deployment, supply the `Cases` and `Archive` outputs of `blindspot-feed` as the dashboard parameters `CasesTable` and `FeedBucket`. Recheck these values if replacing the feed stack.
+The public `GET /live` Lambda reads the incident table and the corresponding compressed Delhi poll from S3. The response excludes the raw provider payload. Each refresh scans the incident register, so read costs will increase with history. For a new deployment, supply the `Cases` and `Archive` outputs of `blindspot-feed` as the dashboard parameters `CasesTable` and `FeedBucket`. Recheck these values if replacing the feed stack.
 
 ## Incident register
 
@@ -117,7 +108,7 @@ The register keeps one row per incident plus a rolling state row per sensor. A c
 
 ## Live coverage impact
 
-Open [Live](http://127.0.0.1:8046/#live) through the signed bridge. Compare the change across all reporting Delhi locations with the change across the same locations in both hours. The **coverage effect** is the first change minus the second, in µg/m³. Percentages use their own earlier means and are omitted for a zero baseline. The result describes the reporting sample. It cannot establish how pollution changed at unobserved locations.
+Open [Live](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#live). Compare the change across all reporting Delhi locations with the change across the same locations in both hours. The **coverage effect** is the first change minus the second, in µg/m³. Percentages use their own earlier means and are omitted for a zero baseline. The result describes the reporting sample. It cannot establish how pollution changed at unobserved locations.
 
 **Latest supported hours** follows the most recent eligible adjacent pair. Select a specific pair to keep it during refreshes, or choose **Largest coverage effect** to inspect the largest absolute effect among eligible pairs. The selector labels hours by their IST end times. A 22:00 hour includes measurements ending at 21:15, 21:30, 21:45 and 22:00. A location must have all four. Each quarter uses the median across valid aligned sensors at that location. Flagged incidents remain in the measurement sample when the readings pass the ingestion checks. No missing readings are filled.
 
@@ -127,7 +118,7 @@ The dashboard reuses the historical audit’s exact decomposition, five-location
 
 ## Live companion-channel investigation
 
-In [Live](http://127.0.0.1:8046/#live), select an incident and open **Inspect aligned readings**. Compare PM10 and NO₂ in µg/m³, temperature in °C and relative humidity in percent against PM2.5 at the same OpenAQ location. Each channel shows the number of usable readings, distinct values, range and a trace with its own scale. Missing points stay blank.
+In [Live](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#live), select an incident and open **Inspect aligned readings**. Compare PM10 and NO₂ in µg/m³, temperature in °C and relative humidity in percent against PM2.5 at the same OpenAQ location. Each channel shows the number of usable readings, distinct values, range and a trace with its own scale. Missing points stay blank.
 
 For a repeat, the comparison covers quarter-hour ends within the incident and the available 24-hour window. Variation requires at least two usable values and at least two distinct values. For a delay, BlindSpot checks whether other channels reported after the last PM2.5 period end through the latest completed quarter. Without a last reading, it examines the rolling day. Evidence retained from a previous poll is dated separately. A changing companion channel can narrow an investigation. It cannot identify the physical cause of a repeated value or delayed publication.
 
@@ -137,7 +128,7 @@ The companion check rejects flagged measurements, mismatched units, conflicting 
 
 ## Automated analyst briefings
 
-In [Live](http://127.0.0.1:8046/#live), select an incident and read **Analyst briefing**. **Copy briefing** prepares a handoff with the incident ID and source poll. **Evidence JSON** includes the incident, aligned channels, comparison details, baseline source hash and hourly audit when available. **Inspect hour pair** pins that audit on the dashboard. The station contribution for an independently selected pair can differ from the incident-specific calculation.
+In [Live](https://siqaqgpgx5.execute-api.ap-south-1.amazonaws.com/#live), select an incident and read **Analyst briefing**. **Copy briefing** prepares a handoff with the incident ID and source poll. **Evidence JSON** includes the incident, aligned channels, comparison details, baseline source hash and hourly audit when available. **Inspect hour pair** pins that audit on the dashboard. The station contribution for an independently selected pair can differ from the incident-specific calculation.
 
 The dashboard Lambda assembles the briefing deterministically from stored evidence on each live request. No additional model or external API call is required. The assessment uses the last confirmed incident update. It withholds the incident-specific comparison when the incident was revised or recovered, the station check is missing or unsuccessful, the incident and poll cutoffs differ or the poll is at least 30 minutes old. Companion findings must match the incident cutoff.
 

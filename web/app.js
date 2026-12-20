@@ -813,7 +813,7 @@ function liveView(){
         <div><small>01 · Schedule</small><b>EventBridge Scheduler</b>Triggers a poll every 15 minutes.</div>
         <div><small>02 · Check</small><b>AWS Lambda</b>Checks Delhi readings from OpenAQ.</div>
         <div><small>03 · Save</small><b>S3 + DynamoDB</b>Stores the poll and updates incidents.</div>
-        <div><small>04 · Review</small><b>API Gateway + Lambda</b>Returns the assessment through a signed request.</div>
+        <div><small>04 · Review</small><b>API Gateway + Lambda</b>Returns the assessment over HTTPS.</div>
       </div>
       <p id="pipelineStatus"></p>
     </details>
@@ -1021,7 +1021,7 @@ function liveView(){
       $("feedError").hidden=false;
       $("feedError").className="warning";
       $("feedError").textContent=snapshot?"Refresh failed. Showing the last successful snapshot and its original ages.":
-        err.message==="offline"?"Live data requires the signed AWS dashboard on port 8046.":"Could not load the live feed. Check the AWS connection and retry.";
+        err.message==="offline"?"Live data is available on the deployed AWS dashboard.":"Could not load the live feed. Check the AWS connection and retry.";
       if(!snapshot)$("sync").textContent="Live readings unavailable";
     }finally{
       if(request===token){
