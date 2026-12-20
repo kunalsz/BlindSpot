@@ -1,6 +1,6 @@
 # Phase 3 | How reliable are the signals?
 
-Rebuild with `.venv/bin/python -m evaluation.scan` after fetching the archive. Results use local IST labels. Credit goes to CPCB and [Vonter's dataset](https://github.com/Vonter/india-cpcb-aqi). The source SHA-256 is `b59ef7eea21e6a0660de714931dd2e203a106e811e39ecb9915c090f87457bae`. See [publication conditions](../README.md#source-and-publication-checklist) before distributing generated evidence.
+Rebuild with `.venv/bin/python -m evaluation.scan` after fetching the archive. Results use local IST labels. Credit goes to CPCB and [Vonter's dataset](https://github.com/Vonter/india-cpcb-aqi). The source SHA-256 is `b59ef7eea21e6a0660de714931dd2e203a106e811e39ecb9915c090f87457bae`. See [publication conditions](../README.md#data-sources) before distributing generated evidence.
 
 ## Can a full channel still deserve review?
 

@@ -306,12 +306,7 @@ function auditView(r){
   publish({...r,policy:"4/4 quarters · minimum 5 common sites and 50% overlap · ±5 µg/m³"},r.rows,
     `Delhi · ${r.start} → ${r.end} IST. Available change ${signed(r.observed)} µg/m³. Same-site change ${signed(r.matched)} µg/m³ across ${c} sites. ${r.status}.`);
 }
-async function trend(pair,kind="archive",focus=""){
-  const token=++request;
-  mode(false,kind==="masked"?"Simulation":kind==="control"?"Shared sample":"Archive");
-  filter="";
-  $("view").textContent="Calculating the two panels…";
-  try{
+async function requestAudit(pair,kind){
     const sim=catalog.simulation;
     const [start,end]=kind==="archive"?pair:[sim.start,sim.end];
     const res=kind==="masked"
@@ -320,6 +315,78 @@ async function trend(pair,kind="archive",focus=""){
       : await fetch("/audit?"+new URLSearchParams({start,end,mode:kind}));
     if(!res.ok)throw Error();
     const result=await res.json();
+    return {res,result};
+}
+
+async function morningReview(stage=0){
+  const titles=["Did pollution rise before sunrise?","The reporting stations changed","Same stations, opposite trend","What shifted the average?","Start with complete coverage","Simulated outage","Coverage restored"];
+  const steps=["Check the readings","Compare the same stations","Explain the reversal","Test a dropout","Hide 7 readings","Restore 7 readings","Replay a station"];
+  const kind=stage===5?"masked":stage>=4?"control":"archive";
+  page("review",stage<4?"Historical review · Delhi · November 2025 · IST":"Controlled test · Delhi · November 2025 · IST");
+  const token=request;
+  const view=$("view");
+  const error=()=>{view.innerHTML='<section>Could not calculate this comparison. <button id="tryAgain">Try again</button></section>';
+    $("tryAgain").onclick=()=>morningReview(stage)};
+  function frame(body){
+    view.innerHTML=`<div id="morning" class="stack">
+      <div class="flex"><div><div class="label teal">MORNING REVIEW &nbsp; / &nbsp; ${stage+1} OF 7</div><h1 tabindex="-1">${titles[stage]}</h1></div>
+      <div class="transport">${stage?'<button id="previousStep">← Back</button>':""}<button class="primary" id="nextStep">${steps[stage]} →</button></div></div>
+      ${body}</div>`;
+    if(stage)$("previousStep").onclick=()=>morningReview(stage-1);
+    $("nextStep").onclick=()=>stage===6?replayView():morningReview(stage+1);
+    window.scrollTo(0,0);
+    view.querySelector("h1").focus({preventScroll:true});
+  }
+  if(stage===0){
+    frame(`<section class="opening"><div class="label">DELHI &nbsp; / &nbsp; 03 NOV 2025 &nbsp; / &nbsp; MORNING SHIFT</div>
+      <h2>One winter bulletin.<br>Two ways to read the air.</h2>
+      <p>You’re reviewing Delhi’s PM2.5 trend before the morning bulletin. Compare the stations behind each average before you describe the change.</p>
+      <div class="morningSteps"><b>01 &nbsp; Check coverage</b><b>02 &nbsp; Compare like for like</b><b>03 &nbsp; Test an outage</b></div>
+      </section>`);
+    return;
+  }
+  const buttons=view.querySelectorAll("#morning button");
+  buttons.forEach(b=>b.disabled=true);
+  try{
+    const {res,result:r}=await requestAudit(catalog.lead,kind);
+    if(token!==request)return;
+    trace(res);
+    const [a,b,c]=r.counts, [first,last,sameFirst,sameLast]=r.means;
+    const showMatch=stage>=2;
+    const marks=kind=>r.rows.filter(row=>row.kind===kind).map(row=>`<i title="${esc(row.name)}"></i>`).join("");
+    const slots=`<div class="memberDots" aria-hidden="true">${marks("matched")}<span class="leftDots">${marks("exit")}</span><span class="newDots">${marks("entry")}</span></div>`;
+    const card=(name,x,y,change,count)=>`<section class="resultCard"><div class="label">${name}</div>
+      <strong class="${change>5?"amber":change< -5?"teal":"muted"}">${signed(change)} <small>µg/m³</small></strong>
+      <p>${fmt(x)} → ${fmt(y)} &nbsp; · &nbsp; ${count}</p></section>`;
+    const conclusion=stage===1?"A rise in the sample. But did the same places report twice?":
+      stage===2?"The same locations show a decline. Both changes exceed the ±5 µg/m³ threshold.":
+      stage===3?"Flag the reversal in the bulletin. A changing mix of stations can reverse the direction of a reported trend.":
+      stage===4?"A separate night with a shared set of stations. Hide the seven highest later readings to test the effect of lost coverage.":
+      stage===5?"Direction uncertain. The apparent dip is within ±5 µg/m³. The same-station trend still rises.":
+      "Both calculations agree again. Next, check what happens when a station keeps sending the same number.";
+    frame(`<div class="flex"><b>${clock(r.start)} → ${clock(r.end)} IST</b>
+      <span class="badge">${stage===5?"Simulated · 7 later readings hidden":stage>=4?"Control · Complete shared sample":"Recorded · CPCB archive"}</span></div>
+      <div class="twins">${card("All reporting stations",first,last,r.observed,a+" → "+b+" stations")}
+      ${showMatch?card("Same stations only",sameFirst,sameLast,r.matched,c+" shared stations"):
+        `<section class="resultCard"><div class="label">Stations reporting at each hour</div><strong>${a} → ${b}</strong><p>Four valid quarter-hours per station</p></section>`}</div>
+      <section class="coverageBand"><div class="flex"><div><h2>Who reported?</h2>
+        <p>${c} in both hours &nbsp; · &nbsp; ${a-c} earlier only &nbsp; · &nbsp; ${b-c} later only</p></div>${slots}</div>
+        ${stage>=3?`<div class="mathRow">${[["Same stations",r.matched],["Departures",r.exit],["Arrivals",r.entry],["Total change",r.observed]].map(([label,val])=>`<div><small>${label}</small><b>${signed(val)}</b></div>`).join("")}</div>
+        <p>Coverage effect &nbsp; <b>${signed(r.turnover)} µg/m³</b> &nbsp; · &nbsp; Departures + arrivals</p>`:""}
+      </section>
+      <div class="reviewConclusion"><b>${conclusion}</b></div>
+      <div class="flex"><small>Sample means only · No missing values filled</small><button id="fullAudit">Inspect station contributions</button></div>`);
+    $("fullAudit").onclick=()=>trend(catalog.lead,kind);
+  }catch{if(token===request)error()}
+}
+
+async function trend(pair,kind="archive",focus=""){
+  const token=++request;
+  mode(false,kind==="masked"?"Simulation":kind==="control"?"Shared sample":"Archive");
+  filter="";
+  $("view").textContent="Calculating the two panels…";
+  try{
+    const {res,result}=await requestAudit(pair,kind);
     if(token!==request)return;
     if(kind==="archive")archivePair=pair;
     trace(res);
@@ -341,12 +408,16 @@ async function start(){
     archivePair=catalog.lead;
     $("investigate").onclick=investigate;
     $("replay").onclick=()=>replayView();
+    $("review").onclick=()=>morningReview();
     $("live").onclick=liveView;
     $("network").onclick=networkView;
     $("explore").onclick=explorer;
     $("lab").onclick=labView;
     $("trend").onclick=()=>trend(archivePair);
-    if(location.hash==="#live")liveView();else networkView();
+    document.querySelector("nav").addEventListener("click",()=>window.scrollTo(0,0));
+    if(location.hash==="#live")liveView();
+    else if(location.hash==="#review")morningReview();
+    else networkView();
   }catch{
     $("view").innerHTML='Could not load the archive. <button id="reload">Reload</button>';
     $("reload").onclick=()=>location.reload();
@@ -387,7 +458,7 @@ function networkView(){
   const range=season==="winter"?"November – December":"April – May";
   const cards=[[total(x=>x.stations),"Monitoring stations"],[total(x=>x.episodes),"Repeated-value episodes"],
     [total(x=>x.strict.distortion_ge10),"Turnover effects ≥10 µg/m³"],[total(x=>x.both_end_ist_and_rising.length),"Reversals under both rules"]];
-  $("view").innerHTML=`<div class="title"><div><h1>Air quality reliability</h1><p>Six cities · ${range} 2025 · PM2.5 monitoring</p></div>
+  $("view").innerHTML=`<div class="title"><div><h1>Can you trust the air-quality trend?</h1><p>Six cities · ${range} 2025 · PM2.5 monitoring</p></div>
     <div class="switch"><button id="summer" aria-pressed="${season==="summer"}">Apr–May</button><button id="winter" aria-pressed="${season==="winter"}">Nov–Dec</button></div></div>
     <div class="stack"><div class="tiles">${cards.map(([n,title])=>`<section><b class="big">${n}</b><span>${title}</span></section>`).join("")}</div>
     <div class="networkGrid">
@@ -619,6 +690,9 @@ async function replayView(key="alipur"){
         $("handoff").innerHTML='<button class="primary" id="fullRun">Investigate full episode →</button>';
         $("fullRun").onclick=()=>openRun(run.id);
       }
+    }else if(opened){
+      $("handoff").innerHTML='<button id="checkLive">Check live stations →</button>';
+      $("checkLive").onclick=()=>{window.scrollTo(0,0);liveView()};
     }else $("handoff").replaceChildren();
     publish({mode:"historical-replay",site,threshold,status,frames:rows},rows,
       `${station(site)} · ${current.time} IST · ${status} · ${opened?opened.incident:"No incident"} · ${current.count} consecutive matching readings. Historical replay only.`);
@@ -734,6 +808,15 @@ function liveView(){
     <div class="flex"><div><h1>Delhi station health</h1><p id="sync">Reading the latest poll…</p></div>
     <button class="primary" id="refresh">Refresh now</button></div>
     <div id="feedError" role="status" hidden></div>
+    <details id="pipeline" hidden><summary>How AWS runs this check</summary>
+      <div class="pipelineGrid">
+        <div><small>01 · Schedule</small><b>EventBridge Scheduler</b>Triggers a poll every 15 minutes.</div>
+        <div><small>02 · Check</small><b>AWS Lambda</b>Checks Delhi readings from OpenAQ.</div>
+        <div><small>03 · Save</small><b>S3 + DynamoDB</b>Stores the poll and updates incidents.</div>
+        <div><small>04 · Review</small><b>API Gateway + Lambda</b>Returns the assessment through a signed request.</div>
+      </div>
+      <p id="pipelineStatus"></p>
+    </details>
     <div id="liveBody" hidden><div class="stack">
       <div id="feedWarning" hidden class="warning"></div>
       <div class="tiles" id="feedStats"></div>
@@ -899,6 +982,8 @@ function liveView(){
       [sensors.filter(s=>s.age>=180).length,"Readings ≥ 3 h old"],[count,"Active incidents"]];
     $("feedStats").innerHTML=cards.map(([v,name])=>`<section><b class="big">${v}</b>${name}</section>`).join("");
     $("sync").textContent=`Poll ${ist(cutoff)} IST · Checked ${ist(snapshot.read_at)} · Refreshes every minute`;
+    $("pipeline").hidden=false;
+    $("pipelineStatus").textContent="Mumbai · "+sensors.filter(s=>s.assessed).length+" of "+sensors.length+" sensors assessed for the "+ist(cutoff)+" IST poll. "+$("runtime").textContent;
     const warnings=[];
     if(poll_age>=30)warnings.push(`Last poll was ${poll_age} minutes ago. Data may be stale.`);
     if(sensors.some(s=>!s.assessed))warnings.push("Some incident assessments are pending.");

@@ -1,6 +1,6 @@
 # Delhi PM2.5 panel • 1 November through 31 December 2025 IST
 
-Source credit goes to CPCB and [Vonter’s archive](https://github.com/Vonter/india-cpcb-aqi). See the [manifest](manifest.json) for the pinned release and SHA-256, and the [publication checklist](../README.md#source-and-publication-checklist) for the database licence and content rights. Generated CSVs and source measurements remain local.
+Source credit goes to CPCB and [Vonter’s archive](https://github.com/Vonter/india-cpcb-aqi). See the [manifest](manifest.json) for the pinned release and SHA-256, and the [data sources](../README.md#data-sources) for the database licence and content rights. Generated CSVs and source measurements remain local.
 
 ## Time and identity
 
