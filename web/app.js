@@ -682,13 +682,40 @@ function companionPanel(c){
     </details></div>`;
 }
 
+function briefing(c){
+  if(!c.brief)return "";
+  const b=c.brief, m=b.comparison;
+  const ref=esc(c.pk+"/"+c.id);
+  return `<div class="analyst" data-case="${ref}">
+    <div class="flex"><h3>Analyst briefing</h3><small>${b.assessment==="current"?"Assessed":"Earlier evidence"} · ${ist(c.last_seen)} IST</small></div>
+    <ul>${b.findings.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="nextCheck"><b>Next check</b><p>${esc(b.action)}</p></div>
+    <small>${esc(b.limitation)}</small>
+    ${m?`<details class="briefSources"><summary>How the comparison was calculated</summary>
+      <p>${m.method==="exit contribution"?
+        `The last complete hour at ${ist(m.start)} averaged ${fmt(m.target_pm25)} µg/m³ at this location. Its departure contributed ${signed(m.effect)} to the network change of ${signed(m.observed)} µg/m³ by ${ist(m.end)}.`:
+        `At ${ist(m.end)}, the mean across ${m.counts[1]} locations was ${fmt(m.mean)} µg/m³. Removing this location’s ${fmt(m.target_pm25)} leaves ${fmt(m.without)} µg/m³.`}</p>
+      ${m.nearby.length?`<h4>Nearest reporting locations · ${ist(m.end)}</h4>
+        ${m.nearby.map(r=>`<div class="briefRow"><span>${esc(r.name)}</span><b>${fmt(r.km,1)} km · ${fmt(r.pm25)} µg/m³</b></div>`).join("")}`:""}
+      ${m.peers.length?`<h4>Historical peers · ${ist(m.peer_hour)}</h4>
+        <p>Against this location’s ${fmt(m.target_pm25)} µg/m³. Orange labels mark differences above the pair’s historical 99th percentile on the log scale.</p>
+        ${m.peers.map(r=>`<div class="briefRow"><span>${esc(r.name)}<small>Correlation ${fmt(r.rho,3)} · ${r.support} training hours</small></span>
+         <b class="${r.unusual?"amber":""}">${fmt(r.pm25)} µg/m³<small>${r.unusual?"Above threshold":"Within threshold"}</small></b></div>`).join("")}`:""}
+      <small>February–March 2025 reference · Matched by station and operator. Historical relationships can change.</small>
+    </details>`:""}
+    <div class="briefButtons"><button data-brief="copy">Copy briefing</button><button data-brief="json">Evidence JSON ↓</button>
+    ${m?'<button data-brief="audit">Inspect hour pair ↑</button>':""}</div>
+  </div>`;
+}
+
 function incidentCard(c,cutoff){
   const repeat=c.kind==="repeat", peak=c.peak;
   const note=repeat
     ?`${c.count} readings at ${fmt(c.pm25)} µg/m³ from ${ist(c.start)} to ${ist(c.last_end)}. Threshold reached ${ist(c.threshold_end)}.`
     :`Measurement age at assessment was ${minutes(c.age_minutes)}. Median across ${c.peer_sites} other locations was ${minutes(c.peer_age_minutes)}.`;
   return `<div class="caseNote"><div class="flex"><b>${repeat?"Repeated PM2.5":"Reporting delay"}</b>
-    <span class="badge">${esc(c.status)}</span></div><p>${note}</p>
+    <span class="badge">${esc(c.status)}</span></div>${briefing(c)}
+    ${c.brief?"":`<p>${note}</p>`}
     ${peak?`<p>Largest difference ${signed(peak.difference)} µg/m³ at ${ist(peak.end)} against a median of ${fmt(peak.peer_pm25)} across ${peak.peer_sites} locations.</p>`:""}
     ${c.status==="interrupted"?'<p>A gap broke the sequence. Recovery is unconfirmed.</p>':""}
     <small>First seen ${ist(c.first_seen)} · Last seen ${ist(c.last_seen)} · ${c.polls} ${c.polls===1?"check":"checks"}</small>
@@ -922,7 +949,30 @@ function liveView(){
   }
   $("stationQuery").oninput=renderList;
   $("healthFilter").onchange=renderList;
-  $("liveBody").onclick=e=>{
+  $("liveBody").onclick=async e=>{
+    const action=e.target.closest("button[data-brief]");
+    if(action){
+      const ref=action.closest("[data-case]").dataset.case;
+      const c=snapshot.incidents.find(item=>item.pk+"/"+item.id===ref);
+      if(!c)return;
+      const b=c.brief;
+      if(action.dataset.brief==="audit"){
+        pinnedEnd=b.comparison.end;
+        showImpact();
+        $("impactDetail").open=true;
+        $("impact").scrollIntoView({block:"start"});
+      }else if(action.dataset.brief==="json"){
+        const pair=snapshot.impact.pairs.find(p=>p.end===b.comparison?.end);
+        download("json",{data:{mode:"incident-"+c.sensor_id,incident:c,audit:pair,
+          source:"CPCB via OpenAQ v3",historical_source:source,units:"PM2.5 µg/m³",cutoff:snapshot.cutoff}});
+      }else{
+        const text=[c.station+" · "+c.status+" · "+ist(c.last_seen)+" IST",...b.findings,
+          b.action,b.limitation,ref,c.archive,"CPCB via OpenAQ · "+b.cutoff].join("\n");
+        try{await navigator.clipboard.writeText(text);action.textContent="Copied"}
+        catch{window.prompt("Copy analyst briefing",text)}
+      }
+      return;
+    }
     const button=e.target.closest("button[data-sensor]");
     if(button)select(Number(button.dataset.sensor));
   };

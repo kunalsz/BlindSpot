@@ -9,6 +9,7 @@ from decimal import Decimal
 from statistics import fmean, median
 
 from .audit import audit
+from .briefing import baseline, investigate
 
 
 def utc(label):
@@ -116,5 +117,8 @@ def read_live():
         raise ValueError("Poll mismatch")
     result = build(report, states, incidents, datetime.now(timezone.utc))
     # DynamoDB uses Decimal for all numbers, including integer IDs.
-    return json.loads(json.dumps(result, default=lambda v: int(v) if isinstance(v, Decimal)
+    snapshot = json.loads(json.dumps(result, default=lambda v: int(v) if isinstance(v, Decimal)
                                  and v == int(v) else float(v), allow_nan=False))
+    if snapshot["incidents"]:
+        investigate(snapshot, report["sensors"], baseline())
+    return snapshot

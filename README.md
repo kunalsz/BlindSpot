@@ -9,6 +9,17 @@
 - **Trend audit** remains scoped to the Delhi winter cohort. Compare all reporting stations with those present at both times, then simulate a dropout and restore.
 - **Reconstruction lab** replays 12 evenly sampled held-out cases per scenario across seven loss scenarios. Hide the original, compare the three saved estimates and reveal the actual reading. Benchmark numbers use the full held-out evaluation. No predictions feed the audit.
 
+## Phase 7I • Automated analyst briefings
+
+In [Live](http://127.0.0.1:8046/#live), select an incident and read **Analyst briefing**. **Copy briefing** prepares a handoff with the incident ID and source poll. **Evidence JSON** includes the incident, aligned channels, comparison details, baseline source hash and hourly audit when available. **Inspect hour pair** pins that audit on the dashboard. The station contribution for an independently selected pair can differ from the incident-specific calculation.
+
+The dashboard Lambda assembles the briefing deterministically from stored evidence on each live request. No additional model or external API call is required. The assessment uses the last confirmed incident update. It withholds the incident-specific comparison when the incident was revised or recovered, the station check is missing or unsuccessful, the incident and poll cutoffs differ or the poll is at least 30 minutes old. Companion findings must match the incident cutoff.
+
+- **Repeating readings.** Select the last supported full hour inside the repetition. Calculate how much the reporting sample mean would change if that location were excluded. The original observations remain intact.
+- **Reporting delay.** Inspect the first hour with a missing period following the last measurement. Report the location’s departure contribution only if it was present in the preceding hour and absent in that hour. Its unobserved concentration remains unknown.
+- **Spatial context.** Compare up to three other reporting locations with the smallest great-circle distances using OpenAQ coordinates. These are the closest available locations for the later hour in the comparison.
+- **Historical context.** Match the station and operator labels after normalizing case, spacing and Delhi/New Delhi. Require a unique match in each dataset. For repeats use the repeated hour. For delays use the preceding complete hour. Compare the centered log ratio against each pair’s February–March 2025 99th percentile using the Phase 2 graph (at least 700 common hours and correlation of at least 0.8). The historical reference can drift over time. An exceedance warrants review and cannot establish a hardware fault.
+
 ## Phase 7H • Live companion-channel investigation
 
 In [Live](http://127.0.0.1:8046/#live), select an incident and open **Inspect aligned readings**. Compare PM10 and NO₂ in µg/m³, temperature in °C and relative humidity in percent against PM2.5 at the same OpenAQ location. Each channel shows the number of usable readings, distinct values, range and a trace with its own scale. Missing points stay blank.

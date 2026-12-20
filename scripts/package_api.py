@@ -1,4 +1,5 @@
 """Create the SAM input directory from a small, explicit allowlist."""
+import csv
 import gzip
 import hashlib
 import json
@@ -8,12 +9,26 @@ from shutil import copyfile
 from scripts.dashboard import Archive
 
 
+def peer_data(source):
+    root = Path("data/processed/reliability")
+    with (root/"cohort.csv").open() as f:
+        labels = {r["site"]:r["label"] for r in csv.DictReader(f) if r["city"]=="Delhi"}
+    with (root/"edges.csv").open() as f:
+        edges = [dict(s1=r["s1"], s2=r["s2"], support=int(r["support"]), rho=float(r["rho"]),
+                      center=float(r["center"]), cutoff=float(r["cutoff"]))
+                 for r in csv.DictReader(f) if r["city"]=="Delhi"]
+    return dict(labels=labels, edges=edges, sha256=source)
+
+
 def package():
     data = Archive()
     dest = Path(".sam-input")
     dest.mkdir(exist_ok=True)
     build = hashlib.sha256()
-    for file in ("blindspot/monitor.py","blindspot/handler.py","blindspot/audit.py","blindspot/service.py","blindspot/replay.py",
+    peers = json.dumps(peer_data(data.bundle["sha256"]),allow_nan=False).encode()
+    (dest/"delhi-peers.json").write_bytes(peers)
+    build.update(peers)
+    for file in ("blindspot/briefing.py","blindspot/monitor.py","blindspot/handler.py","blindspot/audit.py","blindspot/service.py","blindspot/replay.py",
                  "web/index.html","web/style.css","web/app.js"):
         target = dest/file
         target.parent.mkdir(exist_ok=True)
